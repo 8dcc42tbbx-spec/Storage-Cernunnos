@@ -213,7 +213,7 @@ Widescreen 16:9 frame. Inside a dark crooked wooden stable, Santa slumps in a ba
 
 ## Sizes (only if adding images yourself)
 
-Crop to the aspect, smooth-resize, save as PNG in `santa-quiz/assets/` under the exact name.
+Resize to 1920 wide (title 1920x1080, scenes 1920x823), save as JPEG in `santa-quiz/assets/` under the exact name with a `.jpg` extension.
 
 | Image | Size |
 |---|---|

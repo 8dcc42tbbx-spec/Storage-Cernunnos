@@ -186,7 +186,7 @@ SQ.Game = (function () {
     var SH = SQ.SCENE_H;
 
     function drawStoryScene(t) {
-        if (!SQ.Images.draw(ctx, 'scene_story', 0, 0, SQ.WIDTH, SH)) {
+        if (!SQ.Images.draw(ctx, 'scene_story', 0, 0, SQ.WIDTH, SQ.ART_H)) {
             SQ.Art.drawStableBackdrop(ctx, t, SH);
             // a row of sleeping reindeer on the straw
             ['dasher', 'cupid', 'rudolph'].forEach(function (id, i) {
@@ -200,7 +200,7 @@ SQ.Game = (function () {
     }
 
     function drawSantaScene(t, mood) {
-        if (!SQ.Images.draw(ctx, 'santa_' + mood, 0, 0, SQ.WIDTH, SH)) {
+        if (!SQ.Images.draw(ctx, 'santa_' + mood, 0, 0, SQ.WIDTH, SQ.ART_H)) {
             SQ.Art.drawSantaScene(ctx, t, mood);
         }
     }
@@ -208,7 +208,7 @@ SQ.Game = (function () {
     function drawReindeerScene(t, i, isAwake) {
         var id = SQ.QUESTIONS[i].reindeer;
         var key = 'reindeer_' + id + (isAwake ? '_awake' : '_asleep');
-        if (!SQ.Images.draw(ctx, key, 0, 0, SQ.WIDTH, SH)) {
+        if (!SQ.Images.draw(ctx, key, 0, 0, SQ.WIDTH, SQ.ART_H)) {
             SQ.Art.drawReindeerBanner(ctx, 0, 0, SQ.WIDTH, SH, id, isAwake, t);
         }
     }
@@ -238,9 +238,10 @@ SQ.Game = (function () {
         if (state === 'CRAWL') {
             drawStoryScene(t);
             SQ.UI.drawSpeech(ctx, CRAWL[pageIndex], SQ.WIDTH / 2, 8, SQ.SPEECH.narrator);
-            SQ.UI.drawPanelBg(ctx);
-            SQ.UI.drawCentered(ctx, (pageIndex + 1) + ' / ' + CRAWL.length, SQ.WIDTH / 2, SH + 30, 2, SQ.PANEL.letter);
-            SQ.UI.drawBlinkPrompt(ctx, 'CLICK TO CONTINUE', SQ.WIDTH / 2, SH + 62, t, 2, SQ.PANEL.choice);
+            var py = SQ.Images.has('scene_story') ? SQ.ART_H : SH;
+            SQ.UI.drawPanelBg(ctx, py);
+            SQ.UI.drawCentered(ctx, (pageIndex + 1) + ' / ' + CRAWL.length, SQ.WIDTH / 2, py + (SQ.HEIGHT - py) / 2 - 18, 2, SQ.PANEL.letter);
+            SQ.UI.drawBlinkPrompt(ctx, 'CLICK TO CONTINUE', SQ.WIDTH / 2, py + (SQ.HEIGHT - py) / 2 + 6, t, 2, SQ.PANEL.choice);
             return;
         }
 
@@ -321,7 +322,12 @@ SQ.Game = (function () {
     }
 
     function loop(t) {
-        ctx.imageSmoothingEnabled = false;
+        var rs = SQ.RENDER_SCALE;
+        ctx.setTransform(rs, 0, 0, rs, 0, 0);
+        // Smooth scaling for the paintings; the pixel font and procedural
+        // art are fillRects on whole logical pixels, so they stay crisp.
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
         draw(t);
         requestAnimationFrame(loop);
     }
@@ -347,8 +353,9 @@ SQ.Game = (function () {
         },
         init: function (canvasEl) {
             canvas = canvasEl;
+            canvas.width = SQ.WIDTH * SQ.RENDER_SCALE;
+            canvas.height = SQ.HEIGHT * SQ.RENDER_SCALE;
             ctx = canvas.getContext('2d');
-            ctx.imageSmoothingEnabled = false;
             awake = SQ.QUESTIONS.map(function () { return false; });
             window.addEventListener('keydown', handleKey);
 

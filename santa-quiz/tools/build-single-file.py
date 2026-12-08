@@ -38,17 +38,17 @@ def main():
     assets = {}
     asset_dir = os.path.join(ROOT, 'assets')
     for name in sorted(os.listdir(asset_dir)):
-        if not name.endswith('.png'):
+        if not name.endswith(('.png', '.jpg')):
             continue
         path = os.path.join(asset_dir, name)
         if Image is not None:
             buf = io.BytesIO()
-            Image.open(path).convert('RGB').save(buf, 'WEBP', quality=90, method=6)
+            Image.open(path).convert('RGB').save(buf, 'WEBP', quality=85, method=6)
             raw, mime = buf.getvalue(), 'image/webp'
         else:
-            raw, mime = open(path, 'rb').read(), 'image/png'
+            raw, mime = open(path, 'rb').read(), 'image/jpeg' if name.endswith('.jpg') else 'image/png'
         b64 = base64.b64encode(raw).decode('ascii')
-        assets[name[:-4]] = 'data:%s;base64,%s' % (mime, b64)
+        assets[os.path.splitext(name)[0]] = 'data:%s;base64,%s' % (mime, b64)
 
     parts = [style, body, '<script>', 'var SQ = SQ || {};', 'SQ.ASSET_DATA = {']
     parts += ['  %s: "%s",' % (k, v) for k, v in assets.items()]

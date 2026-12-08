@@ -1,4 +1,4 @@
-// Optional PNG overrides. If a matching file exists in assets/ (see
+// Optional JPEG overrides. If a matching file exists in assets/ (see
 // prompts/gemini-art-prompts.md) it is drawn instead of the procedural art;
 // otherwise the game silently keeps using the built-in pixel-art fallback.
 var SQ = SQ || {};
@@ -22,7 +22,7 @@ SQ.Images = (function () {
         // SQ.ASSET_DATA is only defined in the single-file build, where the
         // artwork is inlined as data URIs because the page can't fetch
         // sibling files. Normally this just loads from assets/.
-        img.src = (window.SQ && SQ.ASSET_DATA && SQ.ASSET_DATA[key]) || ('assets/' + key + '.png');
+        img.src = (window.SQ && SQ.ASSET_DATA && SQ.ASSET_DATA[key]) || ('assets/' + key + '.jpg');
         store[key] = entry;
     });
 

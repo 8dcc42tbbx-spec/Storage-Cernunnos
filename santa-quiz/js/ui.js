@@ -54,9 +54,10 @@ SQ.UI = {};
     };
 
     // The black interface panel under the scene.
-    SQ.UI.drawPanelBg = function (ctx) {
-        rect(ctx, 0, SQ.SCENE_H, SQ.WIDTH, SQ.HEIGHT - SQ.SCENE_H, P.bg);
-        rect(ctx, 0, SQ.SCENE_H, SQ.WIDTH, 1, P.rule);
+    SQ.UI.drawPanelBg = function (ctx, top) {
+        top = top === undefined ? SQ.SCENE_H : top;
+        rect(ctx, 0, top, SQ.WIDTH, SQ.HEIGHT - top, P.bg);
+        rect(ctx, 0, top, SQ.WIDTH, 1, P.rule);
     };
 
     // Status row along the top of the panel: question count and lanterns on

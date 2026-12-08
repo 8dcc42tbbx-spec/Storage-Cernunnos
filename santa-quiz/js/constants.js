@@ -53,6 +53,8 @@ SQ.MAX_STRIKES = 3;   // lanterns in the stable window
 
 // Point-and-click layout: a painted scene on top, the black interface panel
 // (status, dialogue choices) underneath -- the classic 90s adventure split.
+SQ.ART_H = 206;    // a 21:9 painting drawn full width; the panel covers its floor
+SQ.RENDER_SCALE = 4; // backing store is 1920x1080 so the paintings keep their detail
 SQ.SCENE_H = 166;  // 480x166: a 21:9 image with a sliver trimmed top and bottom
 
 // Speech colours. Each speaker gets their own, adventure-game style: text
