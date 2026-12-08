@@ -89,10 +89,11 @@ SQ.Art = {};
     }
 
     // ---- Stable interior: the backdrop behind most screens -----------
-    SQ.Art.drawStableBackdrop = function (ctx, t) {
+    SQ.Art.drawStableBackdrop = function (ctx, t, h) {
+        h = h || H;
         // plank wall
         for (var x = 0; x < W; x += 16) {
-            rect(ctx, x, 0, 16, H, (x / 16) % 2 ? C.woodMid : '#56331f');
+            rect(ctx, x, 0, 16, h, (x / 16) % 2 ? C.woodMid : '#56331f');
             rect(ctx, x, 0, 1, H, C.woodDark);
         }
         // window, upper-right, with snow falling outside
@@ -114,16 +115,16 @@ SQ.Art = {};
             if (x % 24 === 0) blob(ctx, x + 3, 21 + sag, 2, 1, x % 48 ? C.gold : C.red);
         }
         // straw floor
-        rect(ctx, 0, H - 30, W, 30, '#b48a3c');
+        rect(ctx, 0, h - 30, W, 30, '#b48a3c');
         var next = seeded(9);
         for (var i = 0; i < 90; i++) {
-            rect(ctx, next() * W, H - 30 + next() * 30, 3 + next() * 5, 1, i % 2 ? '#d8b45a' : '#8a6626');
+            rect(ctx, next() * W, h - 30 + next() * 30, 3 + next() * 5, 1, i % 2 ? '#d8b45a' : '#8a6626');
         }
         // hay bale, left
-        rect(ctx, 10, H - 50, 46, 22, '#c9a24a');
-        rect(ctx, 10, H - 50, 46, 2, '#e2c26a');
-        rect(ctx, 22, H - 50, 2, 22, '#8a6626');
-        rect(ctx, 42, H - 50, 2, 22, '#8a6626');
+        rect(ctx, 10, h - 50, 46, 22, '#c9a24a');
+        rect(ctx, 10, h - 50, 46, 2, '#e2c26a');
+        rect(ctx, 22, h - 50, 2, 22, '#8a6626');
+        rect(ctx, 42, h - 50, 2, 22, '#8a6626');
     };
 
     // ---- Title: snowy night outside the stable ------------------------
@@ -235,6 +236,13 @@ SQ.Art = {};
                 if (on) rect(ctx, cx + Math.cos(s) * 90, y + 30 + (s * 23) % 90, 2, 2, C.gold);
             }
         }
+    };
+
+    // Santa standing in the stable: the scene for his lines. He sits low and
+    // centred so his speech has the top third of the scene to itself.
+    SQ.Art.drawSantaScene = function (ctx, t, mood) {
+        SQ.Art.drawStableBackdrop(ctx, t, SQ.SCENE_H);
+        SQ.Art.drawSanta(ctx, W / 2, 46, 0.65, mood, t);
     };
 
     // ---- Reindeer --------------------------------------------------

@@ -4,7 +4,7 @@
 var SQ = SQ || {};
 SQ.Images = (function () {
     var manifest = [
-        'title', 'stable_backdrop',
+        'title', 'scene_story',
         'santa_jolly', 'santa_laugh', 'santa_worried', 'santa_despair', 'santa_cheer',
         'ending_perfect', 'ending_win', 'ending_cancelled'
     ];

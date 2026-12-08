@@ -1,161 +1,197 @@
 # Gemini art prompts — Santa's Wake-Up Call
 
-The game runs with code-drawn pixel art and works with no images at all.
-These prompts get Gemini to make painted **16-bit-style** replacements. Save
-each image into `assets/` under the exact filename listed, and the game uses
-it automatically instead of the built-in drawing (see `js/images.js`). There's
-nothing to wire up, and you can add them one at a time.
+28 images in total. The game works without any of them: each missing image
+falls back to simple code-drawn art. Add them in whatever order suits you.
+The ones that make the biggest difference are the **title**, the **five
+Santas** and the **nine asleep reindeer**.
 
-## Before you generate anything
-
-**Style anchor**: paste this at the start of every prompt below so every
-image looks like it belongs to the same game:
-
-> Cosy painterly 16-bit-era console game cutscene art, in the visual
-> tradition of Secret of Mana, Chrono Trigger and A Link to the Past box art
-> — NOT flat 8-bit blocks, NOT a vector "retro" cartoon, NOT a smooth modern
-> digital painting. Hand-placed pixel shading with soft dithered gradients,
-> warm candle and lantern light against cool moonlit snow-blue, confident
-> silhouettes, a storybook Christmas Eve mood that's funny and warm rather
-> than saccharine. Rich but disciplined palette of deep reds, pine greens,
-> honey-gold lamplight, warm wood browns and night blues. No modern UI
-> elements, no readable text or lettering anywhere in the image, no
-> photorealism, no 3D render look.
-
-**Ask Gemini for the closest supported aspect ratio, then crop/resize to the
-exact pixel size listed:**
-
-| Asset type | Ask Gemini for | Then resize/crop to |
-|---|---|---|
-| Title / stable backdrop / endings | `4:3` | 320×240 |
-| Santa portraits | `4:3` (or `1:1` and crop) | 280×220 |
-| Reindeer stall banners | `16:9`, then crop top and bottom to widen it further | 312×118 (~2.6:1) |
-
-Use **nearest-neighbour** resizing (often called "pixelate"), not
-bicubic/smooth, so the pixel art stays crisp instead of looking like a
-shrunk photo.
-
-**Keep the reindeer consistent.** Generate each reindeer's *asleep* banner
-first. Then, in the same Gemini chat, ask it to **edit that image** so the
-same reindeer is awake (prompt below). Editing keeps the same animal, stall
-and lighting, which makes the wake-up land on screen.
-
-**Leave room for the nameplate.** The game draws the reindeer's name in a
-small plaque at the top centre of every stall banner, so keep the top-centre
-strip free of important detail.
+**Easiest route:** generate the images and send them to me at any size. I'll
+crop, resize and drop them in. To do it yourself instead, see "Sizes" at the
+bottom.
 
 ---
 
-## 1. Title screen — `assets/title.png`
-**Aspect:** 4:3 → 320×240
+## How to use these
 
-> A snowy North Pole Christmas Eve night seen from outside a cosy wooden
-> reindeer stable. The stable sits right of centre with a thick snow-laden
-> roof, one small window glowing honey-gold, and a few comic sleepy "z"
-> shapes of frosted breath drifting from a gap in the boards (shapes only,
-> no letters). Santa's red-and-gold sleigh is parked in the snow at left,
-> piled high with wrapped presents, harness lying slack with no reindeer
-> attached. Snow-covered pine trees, gently falling snow, a full moon low
-> on the right, deep blue starry sky. Keep the top third of the image
-> mostly open sky, because a logo will be overlaid there. No characters.
+1. **Start every prompt with the style anchor below.** It's what keeps all 28
+   images looking like one game.
+2. **Make Santa once, then edit him.** Generate `santa_jolly` first. For the
+   other four moods, stay in the same Gemini chat and ask it to *edit that
+   image*. That keeps the same Santa, the same stable and the same camera.
+3. **Same trick for each reindeer.** Generate the asleep version, then in the
+   same chat ask for the awake edit.
+4. **Leave the top third of every scene quiet** (dark rafters, plain wall).
+   The game writes Santa's speech there, adventure-game style, as coloured
+   text straight over the picture.
+5. **No text in any image.** The game adds every word itself.
 
-## 2. Stable backdrop — `assets/stable_backdrop.png`
-**Aspect:** 4:3 → 320×240
+### Style anchor (paste at the start of every prompt)
 
-> The inside of a cosy wooden reindeer stable at night, used as a
-> recurring background behind dialogue. Warm plank walls, a heavy roof
-> beam hung with a pine garland and red and gold baubles, a frosted window
-> upper-right showing falling snow and a crescent moon. Straw on the floor,
-> a hay bale lower-left, a row of empty stalls fading into shadow. Warm
-> lantern glow from off-frame, cool moonlight through the window. Empty
-> foreground and centre, no characters: this is a background plate, and
-> Santa's portrait and text boxes will be laid over the middle.
+> Hand-painted cartoon adventure-game art in the style of early-1990s
+> LucasArts point-and-click adventure games. Rubbery, exaggerated,
+> Warner Bros.-cartoon character design: huge heads, tiny feet, noodly limbs,
+> big expressive eyes, squash-and-stretch poses. Warped, wonky perspective
+> where nothing is square: doors lean, walls bulge, beams sag, floors curve.
+> A saturated, slightly surreal palette of deep purples, teals, magentas and
+> warm oranges rather than realistic colour. Painterly backgrounds with soft
+> dithered shading, and characters with crisp dark outlines, as if
+> hand-painted and reduced to a 256-colour VGA palette. Mischievous, goofy
+> and funny. Original characters only, not taken from any existing game,
+> film or advert. No text, letters, numbers or logos anywhere in the image.
+> No user interface.
 
-## 3–7. Santa portraits (five moods)
-**Aspect:** 4:3 (or 1:1 cropped) → 280×220
+### Aspect ratios to ask Gemini for
 
-Shared base: paste this, then add the one mood line under it:
-
-> Painterly 16-bit character portrait of Santa Claus: head and upper
-> shoulders, facing camera, filling most of the frame like a JRPG
-> dialogue-box portrait. Classic red velvet coat and hat with white fur
-> trim, a huge soft white beard and moustache, rosy cheeks, round
-> gold-rimmed spectacles pushed up on his forehead, kind crinkled eyes. An
-> original, warm, slightly comic take on Santa, like a beloved game
-> character, not a greeting-card painting and not modelled on any film or
-> advert's Santa. Plain dark warm stable-wood background kept simple so
-> the face reads clearly at small size, lantern light from lower-left.
-
-- `assets/santa_jolly.png`: add **Jolly and expectant**. A warm closed-mouth smile and twinkling eyes, one eyebrow raised as if waiting for an answer.
-- `assets/santa_laugh.png`: add **Belly laugh**. Head tipped back, mouth open mid-"ho ho ho", eyes squeezed shut into happy crescents, beard bouncing.
-- `assets/santa_worried.png`: add **Worried**. Brows pinched upward, a nervous little "o" mouth, a bead of sweat at the temple, glancing sideways at a pocket watch held up near his face.
-- `assets/santa_despair.png`: add **Despair, played for comedy**. Hat drooping over one eye, beard limp, eyes downcast, one tear, cheek squished against his own fist, the picture of a man whose Christmas is in ruins.
-- `assets/santa_cheer.png`: add **Triumphant cheer**. Both fists raised, huge open grin, hat askew, sparkles of gold light around him.
-
-## 8–25. Reindeer stall banners (asleep + awake, nine reindeer)
-**Aspect:** 16:9, cropped wider → 312×118
-
-**Asleep:** paste this shared framing, then the reindeer's own line:
-
-> Wide painterly 16-bit cutscene banner: a single reindeer fast asleep in
-> its own wooden stable stall, curled up on golden straw, head resting on
-> its forelegs, eyes closed, comically deep asleep, a soft puff of frosted
-> breath. Low wooden stall gate rails at either side, warm lantern light,
-> cool moonlight edge. The reindeer lies a little right of centre, and the
-> top-centre strip of the image is plain wall (a nameplate goes there). No
-> text.
-
-**Awake:** then, in the same chat, send:
-
-> Edit this image: the same reindeer, same stall, same lighting, but now
-> wide awake and springing to its feet. Head up, eyes bright, ears
-> perked, antlers proud, the bell on its collar mid-jingle, straw flying
-> up, little sparkles of gold light. Keep the top-centre strip clear.
-
-Per-reindeer lines (each wears a collar in their own colour):
-
-| Files | Add to the asleep prompt |
+| Images | Ask for |
 |---|---|
-| `reindeer_dasher_asleep.png` / `_awake.png` | **Dasher**: lean and athletic, a sleek racer's build, sky-blue collar. Asleep mid-sprint pose, legs still twitching as if running in a dream. |
-| `reindeer_dancer_asleep.png` / `_awake.png` | **Dancer**: graceful, long-legged, a pink collar, a scrap of party streamer still caught on one antler. |
-| `reindeer_prancer_asleep.png` / `_awake.png` | **Prancer**: vain and glossy-coated, a gold collar, a tiny hand mirror on the straw beside her. |
-| `reindeer_vixen_asleep.png` / `_awake.png` | **Vixen**: clever and sly-looking, a purple collar, a reddish fox-tinted coat. |
-| `reindeer_comet_asleep.png` / `_awake.png` | **Comet**: a dreamer, a teal collar, a pale silvery streak in the mane like a comet's tail, a few faint stars glinting around the stall. |
-| `reindeer_cupid_asleep.png` / `_awake.png` | **Cupid**: sweet and round-faced, a red collar with a small heart charm. |
-| `reindeer_donner_asleep.png` / `_awake.png` | **Donner** ("thunder"): the biggest and burliest, broad shoulders, a storm-grey collar, snoring hard enough to rattle the stall boards. |
-| `reindeer_blitzen_asleep.png` / `_awake.png` | **Blitzen** ("lightning"): wiry and electric, fur slightly on end, a yellow collar with a zig-zag pattern. |
-| `reindeer_rudolph_asleep.png` / `_awake.png` | **Rudolph**: the youngest, smaller and fuzzier than the others, a green collar, and a round red nose glowing softly even in sleep. In the awake edit, the nose blazes bright red and lights up the whole stall. |
-
-## 26–28. Endings
-**Aspect:** 4:3 → 320×240. Keep the bottom quarter fairly plain: the game
-lays the result text over it.
-
-- `assets/ending_perfect.png`:
-  > Triumphant Christmas Eve finale: Santa's sleigh soaring across a huge
-  > full moon, pulled by all nine reindeer in pairs with a glowing red-nosed
-  > leader at the front, a trail of golden sparkles behind. Snowy village
-  > rooftops and pine trees far below with warm lit windows. Joyful,
-  > sweeping, cinematic.
-
-- `assets/ending_win.png`:
-  > Christmas Eve, a happy but scrappy ending: Santa's sleigh taking off
-  > late through a swirling snowstorm, the reindeer team visibly a couple
-  > short, gaps in the harness, Santa holding his hat on and grinning
-  > anyway. Wind-blown snow, dramatic but warm, a sense of "we made it,
-  > just".
-
-- `assets/ending_cancelled.png`:
-  > Comedic, not sad or bleak: inside the dim stable, Santa slumped in a
-  > battered armchair with his hat over his eyes, a cold mug of cocoa
-  > beside him, reindeer snoring in heaps on the straw around him, sacks of
-  > presents still piled by the door, all three stable lanterns dark with
-  > wisps of smoke curling up. A single moonbeam through the window.
-  > Storybook humour.
+| Title and the three endings | **4:3** |
+| Everything else (story scene, Santa, reindeer) | **16:9**. The game trims a little off the top and bottom, so keep important things away from those edges. |
 
 ---
+
+## 1. Title screen — `title`
+*4:3*
+
+> [style anchor] Exterior of a lopsided, cartoonishly crooked wooden reindeer
+> stable at the North Pole on Christmas Eve night. The stable leans
+> dramatically to one side, its snow-heaped roof sagging like a melted
+> cake, a crooked chimney puffing a curly ribbon of smoke. One round window
+> glows warm orange. Giant comic "Zzz" shapes made of frosty breath curl
+> out of a gap in the stable boards (puffy cloud shapes only, not letters).
+> In the foreground, Santa's sleigh is parked at a goofy angle in a
+> snowdrift, piled impossibly high with wobbling presents, its harness
+> lying slack with no reindeer. Curly cartoon pine trees, swirly purple and
+> teal night sky, a fat crescent moon, snowflakes. The **top third of the
+> image is open sky with nothing important in it**, because the game's logo
+> goes there. The bottom fifth is plain snow.
+
+## 2. Story scene — `scene_story`
+*16:9*
+
+> [style anchor] Inside the crooked wooden stable at night, the morning
+> after a wild elf Christmas party. Nine cartoon reindeer are fast asleep
+> in a tangled heap on the straw, legs sticking out at silly angles, one
+> snoring with its tongue out, one wearing a party hat over one eye, one
+> hugging a deflated balloon. Party debris everywhere: streamers draped
+> from the antlers, a toppled punch bowl, a disco ball dangling from a
+> sagging beam. One reindeer at the edge of the pile has a glowing red
+> nose. Purple moonlight through a wonky window, a warm orange lantern
+> glow. The **top third is shadowy rafters with nothing important in it**.
+
+## 3–7. Santa (five moods) — `santa_jolly`, `santa_laugh`, `santa_worried`, `santa_despair`, `santa_cheer`
+*16:9*
+
+**First, `santa_jolly`:**
+
+> [style anchor] Santa Claus standing in the middle of the crooked wooden
+> stable, shown from the knees up, centred in the **lower two-thirds** of
+> the frame. An original cartoon Santa: an enormous round belly, a big
+> bulbous red nose, a gigantic cloud of a white beard that's almost bigger
+> than he is, tiny round spectacles, rosy apple cheeks, a floppy red hat
+> with a bobble that has a mind of its own, a red suit with a wide black
+> belt and a big gold buckle. Behind him: straw on the floor, a hay bale,
+> stall gates, a wonky window showing snow and moon, a pine garland with
+> baubles sagging along a beam. **He looks jolly and expectant**: warm
+> smile, hands on his belly, one eyebrow raised as if waiting for an answer.
+> The **top third of the frame is dark rafters with nothing important in
+> it**.
+
+**Then, in the same chat, one edit per mood:**
+
+- `santa_laugh`: "Edit this image: same Santa, same stable, same framing. He's now in a huge belly laugh, head thrown back, mouth wide open, eyes squeezed shut, belly bouncing, hat bobble flying up."
+- `santa_worried`: "Edit this image: same Santa, same stable, same framing. He's now very worried, sweating bullets, eyes darting sideways, biting his nails, peering at a giant pocket watch."
+- `santa_despair`: "Edit this image: same Santa, same stable, same framing. He's now in comic despair, slumped with his whole body drooping like a deflated balloon, hat flopped over one eye, beard limp, a single big tear, one hand dramatically on his forehead."
+- `santa_cheer`: "Edit this image: same Santa, same stable, same framing. He's now leaping in triumph, both fists in the air, feet off the ground, an enormous grin, hat flying off, gold sparkles all around him."
+
+## 8–25. Reindeer (nine, each asleep and awake) — `reindeer_<name>_asleep`, `reindeer_<name>_awake`
+*16:9*
+
+**Asleep (paste this, then that reindeer's description from the table):**
+
+> [style anchor] One cartoon reindeer fast asleep in its own stall in the
+> crooked wooden stable, curled up on golden straw in the **lower half of
+> the frame**, slightly right of centre, snoring hilariously. Big floppy
+> eyelids shut, a bubble of snot ballooning from its nose, a little puff
+> of frosty breath. Wonky stall gates either side, a lantern glowing warm
+> orange on a hook, purple moonlight. The **top third is dark rafters with
+> nothing important in it, and the bottom-left corner is plain stall wall**
+> (the game puts the reindeer's name there).
+> This reindeer: [description]
+
+**Awake (same chat, straight after):**
+
+> Edit this image: same reindeer, same stall, same framing. It's now
+> jolted wide awake, springing up on all four legs in a squash-and-stretch
+> cartoon take: eyes popping huge, ears shooting straight up, straw
+> exploding into the air, the bell on its collar mid-jingle, little stars
+> and sparkles around its head. Keep the top third and the bottom-left
+> corner clear.
+
+| Reindeer | Description |
+|---|---|
+| `dasher` | **Dasher**: lean and lanky with ridiculously long legs, a racing stripe down his back, a sky-blue collar, and a sweatband on one antler. Asleep, his legs still twitch as if he's sprinting in a dream. |
+| `dancer` | **Dancer**: graceful and theatrical, a pink collar, a frilly tutu, ballet ribbons tied to her ankles. Asleep, she's posed in an accidental mid-pirouette. |
+| `prancer` | **Prancer**: vain, with a gleaming, perfectly coiffed quiff of fur, a gold collar, and a hand mirror on the straw beside her. Asleep, she's wearing a sleep mask. |
+| `vixen` | **Vixen**: sly and clever-looking, with a reddish fox-tinted coat, a purple collar, and a little pair of spectacles. Asleep, an open book lies on her face. |
+| `comet` | **Comet**: a dreamy space-cadet with a long swooshing silvery mane like a comet's tail, a teal collar, and tiny stars orbiting his head. |
+| `cupid` | **Cupid**: round, cuddly and soppy, with a red collar with a heart charm, big rosy cheeks, and tiny heart shapes floating up instead of a snore cloud. |
+| `donner` | **Donner**: an enormous barrel-chested bruiser with a thundercloud-grey coat, a grey collar, and stubby little antlers. Snoring so loudly the stall boards rattle and dust shakes from the beams. |
+| `blitzen` | **Blitzen**: wiry and electric, with fur permanently standing on end as if he's touched a socket, a yellow collar with a zig-zag pattern, and a few crackles of static. |
+| `rudolph` | **Rudolph**: the youngest, small and fuzzy with oversized ears and knobbly knees, a green collar, and a round red nose glowing softly even in sleep. In the awake edit, his nose blazes like a lighthouse and floods the stall with red light. |
+
+## 26–28. Endings — `ending_perfect`, `ending_win`, `ending_cancelled`
+*4:3. For all three, keep the **bottom quarter plain**: the game writes the result there.*
+
+- `ending_perfect`
+  > [style anchor] Santa's sleigh rocketing triumphantly across a giant full
+  > moon, pulled by all nine cartoon reindeer in a stretched-out conga
+  > line, with a little red-nosed reindeer at the front lighting the way.
+  > Santa is whooping with one arm in the air and presents are flying out
+  > of the sack. Below: a crooked snowy village with wonky rooftops and warm
+  > windows. Swirly purple sky, a comet-trail of sparkles behind the sleigh.
+
+- `ending_win`
+  > [style anchor] Santa's sleigh lurching off into a wild snowstorm, the
+  > reindeer team noticeably a couple short with empty harness straps
+  > flapping, the remaining reindeer straining comically. Santa grips his
+  > hat, wind blasting his beard sideways, grinning through gritted teeth.
+  > Snow streaks diagonally across everything. Scrappy but happy, "we made
+  > it, just."
+
+- `ending_cancelled`
+  > [style anchor] Inside the dark crooked stable: Santa slumped in a
+  > battered armchair, hat over his eyes, a cold mug of cocoa balanced on
+  > his belly. Reindeer snoring in heaps all around him, sacks of
+  > undelivered presents piled by the door, three lanterns hanging dark
+  > with curly wisps of smoke rising from them. A single moonbeam through
+  > the window. Comedic, not sad: a cartoon "oh well" moment.
+
+---
+
+## Sizes (only if you're adding images yourself)
+
+Resize with a normal smooth resize (not "pixelate"). The game draws each
+image pixel-for-pixel at this exact size:
+
+| Image | Crop to aspect, then resize to |
+|---|---|
+| `title`, `ending_*` | 320×240 |
+| `scene_story`, `santa_*`, `reindeer_*` | 320×150 (crop a little off the top and bottom of the 16:9 image) |
+
+Save as PNG in `santa-quiz/assets/` with exactly these filenames (e.g.
+`reindeer_dasher_asleep.png`).
 
 ### Checklist
-- [ ] title.png, stable_backdrop.png (320×240)
-- [ ] santa_jolly / santa_laugh / santa_worried / santa_despair / santa_cheer (280×220)
-- [ ] reindeer_{dasher,dancer,prancer,vixen,comet,cupid,donner,blitzen,rudolph}_{asleep,awake} (312×118)
-- [ ] ending_perfect / ending_win / ending_cancelled (320×240)
+- [ ] title
+- [ ] scene_story
+- [ ] santa_jolly, santa_laugh, santa_worried, santa_despair, santa_cheer
+- [ ] reindeer_dasher_asleep / _awake
+- [ ] reindeer_dancer_asleep / _awake
+- [ ] reindeer_prancer_asleep / _awake
+- [ ] reindeer_vixen_asleep / _awake
+- [ ] reindeer_comet_asleep / _awake
+- [ ] reindeer_cupid_asleep / _awake
+- [ ] reindeer_donner_asleep / _awake
+- [ ] reindeer_blitzen_asleep / _awake
+- [ ] reindeer_rudolph_asleep / _awake
+- [ ] ending_perfect, ending_win, ending_cancelled

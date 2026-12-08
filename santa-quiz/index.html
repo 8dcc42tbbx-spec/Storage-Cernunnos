@@ -24,6 +24,7 @@
             image-rendering: -moz-crisp-edges;
             display: block;
             touch-action: manipulation;
+            cursor: crosshair;
             -webkit-tap-highlight-color: transparent;
         }
         #scanlines {
@@ -100,7 +101,9 @@
 
             canvas.addEventListener('pointermove', function (e) {
                 var p = toCanvas(e);
-                canvas.style.cursor = SQ.Game.pointerMove(p.x, p.y) ? 'pointer' : 'default';
+                // Adventure-game crosshair everywhere; the hover highlight on the
+                // dialogue choices shows what's clickable.
+                SQ.Game.pointerMove(p.x, p.y);
             });
 
             canvas.addEventListener('pointerdown', function (e) {

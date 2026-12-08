@@ -48,4 +48,24 @@ SQ.KEYS = {
 };
 
 SQ.MAX_STRIKES = 3;   // lanterns in the stable window
-SQ.TIMER_SECONDS = 25;
+
+// Point-and-click layout: a painted scene on top, the black interface panel
+// (status, dialogue choices) underneath -- the classic 90s adventure split.
+SQ.SCENE_H = 150;
+
+// Speech colours. Each speaker gets their own, adventure-game style: text
+// floats over the scene in that colour with a black outline, no boxes.
+SQ.SPEECH = {
+    santa: '#ff8c78',
+    narrator: '#f4f0ff'
+};
+// Interface panel colours.
+SQ.PANEL = {
+    bg: '#06040c',
+    rule: '#3a2a66',
+    choice: '#b08cff',
+    choiceHover: '#ffe94a',
+    letter: '#6f5aa8',
+    right: '#5ef08a',
+    wrong: '#ff5a5a'
+};

@@ -9,15 +9,18 @@ name: Publish to GitHub Pages
 # each project's own branch, whichever branch triggered it:
 #   /                 Trivia Trixie   (claude/trivia-trixie-game-8eba5q)
 #   /steady-gains/    Steady Gains    (claude/weights-exercise-plan-app-uagi0h)
-# This file must be identical on both branches (a push runs the copy on the
-# branch that was pushed). A project whose branch is missing is left out
-# rather than failing the publish.
+#   /santa/           Santa's Wake-Up Call (claude/happy-tesla-wlqrpq)
+# This file should be identical on every listed branch (a push runs the copy
+# on the branch that was pushed, so a branch with an older copy publishes
+# without the projects it doesn't know about). A project whose branch is
+# missing is left out rather than failing the publish.
 
 on:
   push:
     branches:
       - claude/trivia-trixie-game-8eba5q
       - claude/weights-exercise-plan-app-uagi0h
+      - claude/happy-tesla-wlqrpq
   workflow_dispatch:
 
 permissions:
@@ -30,6 +33,7 @@ concurrency:
 env:
   TRIVIA_BRANCH: claude/trivia-trixie-game-8eba5q
   STEADY_BRANCH: claude/weights-exercise-plan-app-uagi0h
+  SANTA_BRANCH: claude/happy-tesla-wlqrpq
 
 jobs:
   publish:
@@ -48,6 +52,13 @@ jobs:
         with:
           ref: ${{ env.STEADY_BRANCH }}
           path: src-steady
+
+      - name: Check out Santa's Wake-Up Call
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: ${{ env.SANTA_BRANCH }}
+          path: src-santa
 
       # Only what each app needs -- no prompt notes, docs or tests.
       - name: Assemble site
@@ -80,6 +91,16 @@ jobs:
             sed -i "s/steady-gains-v1/steady-gains-${SHORT_SHA}/" site/steady-gains/sw.js
           else
             echo "::warning::Steady Gains branch not found; publishing without it"
+          fi
+
+          if [ -f src-santa/santa-quiz/index.html ]; then
+            mkdir -p site/santa
+            cp src-santa/santa-quiz/index.html site/santa/
+            cp -r src-santa/santa-quiz/js src-santa/santa-quiz/assets site/santa/
+            rm -f site/santa/assets/README.md
+            sed -i -E "s#src=\"js/([^\"]+)\"#src=\"js/\1?v=${SHORT_SHA}\"#g" site/santa/index.html
+          else
+            echo "::warning::Santa branch not found; publishing without it"
           fi
 
           if [ -z "$(ls -A site)" ]; then
