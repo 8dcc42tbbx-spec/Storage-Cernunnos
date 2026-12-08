@@ -310,7 +310,7 @@ SQ.Game = (function () {
             var headline = {
                 perfect: "ALL NINE AWAKE! SANTA'S ON HIS WAY!",
                 win: "A REINDEER SHORT, BUT SANTA'S OFF!",
-                cancelled: 'THREE LANTERNS OUT. CHRISTMAS IS CANCELLED.'
+                cancelled: 'CHRISTMAS IS CANCELLED!'
             }[tier];
             if (tier === 'win' && strikes === 2) headline = "TWO REINDEER SHORT, BUT SANTA'S OFF!";
             SQ.UI.drawSpeech(ctx, headline, SQ.WIDTH / 2, ey + 4, tier === 'cancelled' ? SQ.PANEL.wrong : C.gold);
