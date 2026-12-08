@@ -216,8 +216,10 @@ SQ.Game = (function () {
     }
 
     // Santa speaking from wherever he is (on- or off-screen), adventure style.
-    function santaSays(text) {
-        SQ.UI.drawSpeech(ctx, text, SQ.WIDTH / 2, 4, SQ.SPEECH.santa);
+    // size defaults to the regular speech size; questions are read out to a
+    // room, so they go bigger.
+    function santaSays(text, size) {
+        SQ.UI.drawSpeech(ctx, text, SQ.WIDTH / 2, 4, SQ.SPEECH.santa, SQ.WIDTH - 24, size);
     }
 
     // A little wooden name sign, bottom-left of the painting.
@@ -284,7 +286,7 @@ SQ.Game = (function () {
             else drawReindeerScene(t, qIndex, gotIt);
             if (!isRevealed || gotIt) nameplate(info(qIndex).name);
 
-            santaSays(isRevealed ? cur.fact : cur.question);
+            santaSays(isRevealed ? cur.fact : cur.question, 16);
 
             SQ.UI.drawPanelBg(ctx);
             SQ.UI.drawStatus(ctx, t, qIndex + 1, SQ.QUESTIONS.length, awake, strikes, outAt);
