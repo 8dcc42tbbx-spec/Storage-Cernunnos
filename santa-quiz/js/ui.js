@@ -147,27 +147,60 @@ SQ.UI = {};
         SQ.UI.text(ctx, text, HEADER_CX, SQ.SCENE_H + 2, 8, color || C.gold, { align: 'center' });
     };
 
-    // Dialogue choices, one per line. On reveal the right answer goes green
-    // and a wrong pick goes red; the rest dim.
+    // Dialogue choices as a 2x2 grid of boxes, quiz-show style:
+    //   A  B
+    //   C  D
+    // On reveal the right answer's box goes green and a wrong pick goes red;
+    // the rest dim.
     // Shared by the renderer and the click hit-test so they can't drift apart.
+    var BOX_W = 226, BOX_H = 22, GAP_X = 8, GAP_Y = 3;
     SQ.UI.choiceRect = function (i) {
-        return { x: 4, y: SQ.SCENE_H + 13 + i * 12.5, w: SQ.WIDTH - 8, h: 12.5 };
+        var left = (SQ.WIDTH - (BOX_W * 2 + GAP_X)) / 2;
+        return {
+            x: left + (i % 2) * (BOX_W + GAP_X),
+            y: SQ.SCENE_H + 15 + Math.floor(i / 2) * (BOX_H + GAP_Y),
+            w: BOX_W, h: BOX_H
+        };
     };
+
+    // A lozenge: a rectangle with pointed ends, like a quiz-show answer bar.
+    function lozenge(ctx, r) {
+        var tip = r.h / 2;
+        ctx.beginPath();
+        ctx.moveTo(r.x, r.y + r.h / 2);
+        ctx.lineTo(r.x + tip, r.y);
+        ctx.lineTo(r.x + r.w - tip, r.y);
+        ctx.lineTo(r.x + r.w, r.y + r.h / 2);
+        ctx.lineTo(r.x + r.w - tip, r.y + r.h);
+        ctx.lineTo(r.x + tip, r.y + r.h);
+        ctx.closePath();
+    }
 
     SQ.UI.drawChoices = function (ctx, options, correctIndex, revealed, pickedIndex, hoverIndex) {
         var letters = ['A', 'B', 'C', 'D'];
         for (var i = 0; i < options.length; i++) {
-            var r = SQ.UI.choiceRect(i), x = r.x + 4, y = r.y + 1;
-            var color = P.choice, letterColor = P.letter;
+            var r = SQ.UI.choiceRect(i);
+            var fill = '#160f2a', edge = '#5a44a0', color = '#f4f0ff', letterColor = P.choiceHover;
             if (revealed) {
-                if (i === correctIndex) { color = P.right; letterColor = P.right; }
-                else if (i === pickedIndex) { color = P.wrong; letterColor = P.wrong; }
-                else { color = '#4a3a70'; letterColor = '#3a2d58'; }
+                if (i === correctIndex) { fill = '#1d7a3e'; edge = P.right; color = '#fff'; letterColor = '#fff'; }
+                else if (i === pickedIndex) { fill = '#8a1f2a'; edge = P.wrong; color = '#fff'; letterColor = '#fff'; }
+                else { fill = '#0d0918'; edge = '#2a2048'; color = '#4a3a70'; letterColor = '#3a2d58'; }
             } else if (i === hoverIndex) {
-                color = P.choiceHover; letterColor = P.choiceHover;
+                fill = '#c98a12'; edge = P.choiceHover; color = '#1a0f00'; letterColor = '#1a0f00';
             }
-            SQ.UI.text(ctx, letters[i] + '.', x, y, 10.5, letterColor);
-            SQ.UI.text(ctx, options[i], x + 13, y, 10.5, color);
+            lozenge(ctx, r);
+            ctx.fillStyle = fill;
+            ctx.fill();
+            ctx.lineWidth = 0.75;
+            ctx.strokeStyle = edge;
+            ctx.stroke();
+
+            // Shrink long answers to fit the box rather than overflow it.
+            var size = 12, maxW = r.w - 34;
+            while (size > 8 && SQ.UI.measure(options[i], size) > maxW) size -= 0.5;
+            var ty = r.y + (r.h - size) / 2 + 0.5;
+            SQ.UI.text(ctx, letters[i] + ':', r.x + 13, r.y + (r.h - 12) / 2 + 0.5, 12, letterColor);
+            SQ.UI.text(ctx, options[i], r.x + 25, ty, size, color);
         }
     };
 

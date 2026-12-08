@@ -292,13 +292,13 @@ SQ.Game = (function () {
             SQ.UI.drawStatus(ctx, t, qIndex + 1, SQ.QUESTIONS.length, awake, strikes, outAt);
             SQ.UI.drawChoices(ctx, cur.options, cur.correct, isRevealed, picked, hoverChoice);
             if (isRevealed) {
-                // Verdict on the right of the panel, clear of the answers.
+                // Verdict as a caption over the bottom of the painting.
                 var verdict, vColor = gotIt ? SQ.PANEL.right : SQ.PANEL.wrong;
                 if (gotIt) verdict = 'Correct! ' + info(qIndex).name + ' is awake!';
                 else if (strikes >= SQ.MAX_STRIKES) verdict = 'The last lantern goes out!';
                 else verdict = 'Wrong! A lantern goes out.';
-                SQ.UI.text(ctx, verdict, SQ.WIDTH - 10, SH + 19, 14, vColor, { align: 'right', family: SQ.FONT_LOGO });
-                SQ.UI.drawBlinkPrompt(ctx, 'Click to continue', SQ.WIDTH - 10, SH + 40, t, 9, C.white, 'right');
+                SQ.UI.drawCentered(ctx, verdict, SQ.WIDTH / 2, SH - 24, 18, vColor, { outline: 1.4 });
+                SQ.UI.drawBlinkPrompt(ctx, 'Click to continue', (62 + SQ.WIDTH - 94) / 2, SH + 2, t, 8, C.white);
             } else {
                 SQ.UI.drawHeader(ctx, info(qIndex).name + '  -  ' + cur.category, C.gold);
             }
