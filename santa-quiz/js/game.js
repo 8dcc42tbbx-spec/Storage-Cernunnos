@@ -237,6 +237,7 @@ SQ.Game = (function () {
             if (!SQ.Images.draw(ctx, 'title', 0, 0, SQ.WIDTH, SQ.HEIGHT)) SQ.Art.drawTitle(ctx, t);
             SQ.UI.drawLogo(ctx, "Santa's", SQ.WIDTH / 2, 10, 24, C.white);
             SQ.UI.drawLogo(ctx, 'Wake-Up Call', SQ.WIDTH / 2, 32, 40, '#ff5a4a');
+            SQ.UI.drawCentered(ctx, 'A Maya Curnow production', SQ.WIDTH / 2, 78, 11, '#ffe9a8', { outline: 1.1 });
             var by = SQ.HEIGHT - 52;
             SQ.UI.drawFade(ctx, by - 14, SQ.HEIGHT - by + 14, 0.75);
             SQ.UI.drawCentered(ctx, 'Nine sleeping reindeer. Nine questions.', SQ.WIDTH / 2, by, 12, C.white, { outline: 1 });
