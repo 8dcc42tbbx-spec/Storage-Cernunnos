@@ -13,3 +13,7 @@ art for that slot (see js/images.js). The canvas renders at 1920x1080
 64px strip underneath. Speech overlays the top ~25px (the rafters).
 
 fonts/chewy.woff2 is the game's lettering (Apache 2.0, see LICENSE-chewy.txt).
+
+orchestra/ holds the music's instrument samples: recordings from the
+Versilian Studios Chamber Orchestra 2 Community Edition (CC0), as trimmed
+and mapped by the tiny-orchestra project. See orchestra/CREDITS.md.

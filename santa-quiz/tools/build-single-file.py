@@ -55,9 +55,27 @@ def main():
         b64 = base64.b64encode(raw).decode('ascii')
         assets[os.path.splitext(name)[0]] = 'data:%s;base64,%s' % (mime, b64)
 
+    # The orchestra samples: manifest plus base64 MP3s keyed by path.
+    orch_dir = os.path.join(asset_dir, 'orchestra')
+    audio = {}
+    manifest = None
+    if os.path.isdir(orch_dir):
+        manifest = open(os.path.join(orch_dir, 'manifest.json')).read()
+        for dirpath, _, files in os.walk(orch_dir):
+            for f in sorted(files):
+                if f.endswith('.mp3'):
+                    full = os.path.join(dirpath, f)
+                    rel = os.path.relpath(full, orch_dir).replace(os.sep, '/')
+                    audio[rel] = base64.b64encode(open(full, 'rb').read()).decode('ascii')
+
     parts = [style, body, '<script>', 'var SQ = SQ || {};', 'SQ.ASSET_DATA = {']
     parts += ['  %s: "%s",' % (k, v) for k, v in assets.items()]
     parts.append('};')
+    if manifest:
+        parts.append('SQ.AUDIO_MANIFEST = %s;' % manifest)
+        parts.append('SQ.AUDIO_DATA = {')
+        parts += ['  "%s": "%s",' % (k, v) for k, v in sorted(audio.items())]
+        parts.append('};')
     for src in srcs:
         parts.append('// ===== %s =====' % src)
         parts.append(open(os.path.join(ROOT, src)).read())
@@ -69,8 +87,8 @@ def main():
     with open(OUT, 'w') as fh:
         fh.write(out)
 
-    print('%d scripts, %d images -> %s (%d KB)'
-          % (len(srcs), len(assets), OUT, len(out) // 1024))
+    print('%d scripts, %d images, %d audio samples -> %s (%d KB)'
+          % (len(srcs), len(assets), len(audio), OUT, len(out) // 1024))
 
 
 if __name__ == '__main__':
