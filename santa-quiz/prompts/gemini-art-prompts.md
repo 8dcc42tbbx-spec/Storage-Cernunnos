@@ -183,7 +183,7 @@ Ultra-wide 21:9 frame. Keep the top third of the frame quiet and fairly empty (d
 
 **`reindeer_rudolph_awake`** (same chat)
 ```
-Edit this image: same reindeer, same stall, same framing and style. It's now jolted wide awake, springing up on all four legs in a squash-and-stretch cartoon take: eyes popping huge, ears shooting straight up, straw exploding into the air, the bell on its collar mid-jingle, little stars and sparkles around its head. Keep the top third and the bottom-left corner clear. In the awake version his red nose blazes like a lighthouse and floods the whole stall with red light.
+Edit this image: same reindeer, same stall, same framing and style. It's now jolted wide awake, springing up on all four legs in a squash-and-stretch cartoon take: eyes popping huge, ears shooting straight up, straw exploding into the air, the bell on its collar mid-jingle, little stars and sparkles around its head. Keep the top third and the bottom-left corner clear. His red nose now blazes like a lighthouse and floods the whole stall with red light.
 ```
 
 ## 26–28. Endings (16:9)
