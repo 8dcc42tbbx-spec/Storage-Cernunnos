@@ -1,12 +1,7 @@
-// Synthesized 16-bit-era soundtrack -- no audio files, everything is generated
-// at runtime. The voice model is 2-operator FM (one sine modulator driving a
-// sine carrier's frequency), which is the core of the Yamaha YM2612 chip in the
-// Sega Genesis. That's why this lands closer to Golden Axe / Streets of Rage
-// than to the plain square-wave bleeps of an NES-era 8-bit soundtrack.
-//
-// The other half of the FM sound is the modulation-index envelope: a bright,
-// buzzy attack that decays to a mellower sustain. Without that, FM just sounds
-// like a detuned sine. Every instrument below sets it deliberately.
+// Synthesized soundtrack -- no audio files, everything is generated at
+// runtime with the Web Audio API. The instruments aim for a warm, orchestral
+// sound (celesta, flute, strings, brass, organ, bells) in a reverberant hall,
+// in the spirit of the General MIDI scores of 90s LucasArts adventures.
 var SQ = SQ || {};
 SQ.Audio = (function () {
     var actx = null;
@@ -23,19 +18,59 @@ SQ.Audio = (function () {
         if (!actx) {
             var AC = window.AudioContext || window.webkitAudioContext;
             actx = new AC();
+            // A gentle compressor glues the mix and stops chords clipping.
+            var comp = actx.createDynamicsCompressor();
+            comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 3;
+            comp.attack.value = 0.01; comp.release.value = 0.25;
+            comp.connect(actx.destination);
+
             masterGain = actx.createGain();
             masterGain.gain.value = 0.85;
-            masterGain.connect(actx.destination);
+            masterGain.connect(comp);
+
+            // Hall reverb from a synthetic impulse: decaying stereo noise.
+            var verb = actx.createConvolver();
+            verb.buffer = hallImpulse(actx, 2.6);
+            var verbOut = actx.createGain();
+            verbOut.gain.value = 0.9;
+            verb.connect(verbOut);
+            verbOut.connect(masterGain);
 
             musicGain = actx.createGain();
-            musicGain.gain.value = 0.62;
+            musicGain.gain.value = 0.7;
             musicGain.connect(masterGain);
+            var musicSend = actx.createGain();
+            musicSend.gain.value = 0.32;
+            musicGain.connect(musicSend);
+            musicSend.connect(verb);
 
             sfxGain = actx.createGain();
             sfxGain.gain.value = 1.0;
             sfxGain.connect(masterGain);
+            var sfxSend = actx.createGain();
+            sfxSend.gain.value = 0.18;
+            sfxGain.connect(sfxSend);
+            sfxSend.connect(verb);
+
+            // Some browsers only flip to 'running' a moment after resume();
+            // start any waiting music the instant they do.
+            actx.onstatechange = function () { flushPending(); };
         }
         return actx;
+    }
+
+    function hallImpulse(a, seconds) {
+        var len = Math.floor(a.sampleRate * seconds);
+        var buf = a.createBuffer(2, len, a.sampleRate);
+        for (var ch = 0; ch < 2; ch++) {
+            var d = buf.getChannelData(ch);
+            for (var i = 0; i < len; i++) {
+                var k = i / len;
+                // fast early build-up, then an exponential tail
+                d[i] = (Math.random() * 2 - 1) * Math.pow(1 - k, 3.2) * Math.min(1, i / (a.sampleRate * 0.012));
+            }
+        }
+        return buf;
     }
 
     // ---- note names -> frequency -------------------------------------
@@ -62,68 +97,151 @@ SQ.Audio = (function () {
     }
 
     // ---- instruments ---------------------------------------------------
-    // ratio: modulator freq / carrier freq (integer ratios = harmonic/brassy,
-    //        non-integer = bell-like and metallic)
-    // index: modulation depth at attack; indexDecay: what it falls to
-    var INST = {
-        bell:    { ratio: 3.5,  index: 2.6, indexDecay: 0.03, iDec: 0.45, atk: 0.002, dec: 0.55, sus: 0.12, rel: 0.7,  gain: 0.30 },
-        lead:    { ratio: 2.0,  index: 1.9, indexDecay: 0.14, iDec: 0.30, atk: 0.010, dec: 0.30, sus: 0.55, rel: 0.35, gain: 0.30, spread: 5 },
-        brass:   { ratio: 1.0,  index: 1.7, indexDecay: 0.40, iDec: 0.22, atk: 0.025, dec: 0.14, sus: 0.78, rel: 0.14, gain: 0.34, spread: 7 },
-        bass:    { ratio: 1.0,  index: 1.3, indexDecay: 0.12, iDec: 0.14, atk: 0.004, dec: 0.12, sus: 0.60, rel: 0.10, gain: 0.50 },
-        pluck:   { ratio: 2.0,  index: 2.2, indexDecay: 0.04, iDec: 0.18, atk: 0.002, dec: 0.26, sus: 0.04, rel: 0.22, gain: 0.32 },
-        pad:     { ratio: 1.005, index: 0.7, indexDecay: 0.55, iDec: 1.30, atk: 0.45, dec: 0.70, sus: 0.72, rel: 1.30, gain: 0.20, spread: 10 },
-        organ:   { ratio: 2.0,  index: 0.9, indexDecay: 0.65, iDec: 0.90, atk: 0.06,  dec: 0.35, sus: 0.80, rel: 0.55, gain: 0.26, spread: 4 },
-        toll:    { ratio: 1.41, index: 3.4, indexDecay: 0.02, iDec: 1.60, atk: 0.003, dec: 1.70, sus: 0.04, rel: 1.60, gain: 0.42 }
-    };
+    // Orchestral-style voices built from filtered, layered oscillators and
+    // additive partials -- closer to the General MIDI / MT-32 scores of the
+    // LucasArts games than to a console sound chip. Everything runs through
+    // a hall reverb (see ctx()), which does a lot of the "real room" work.
 
-    function fmNote(inst, f, t, dur, vel, bus) {
-        var a = ctx();
-        var p = INST[inst] || INST.lead;
-        var amp = (vel === undefined ? 1 : vel) * p.gain;
-
-        var car = a.createOscillator();
-        var mod = a.createOscillator();
-        var modGain = a.createGain();
-        var vca = a.createGain();
-
-        car.frequency.setValueAtTime(f, t);
-        mod.frequency.setValueAtTime(f * p.ratio, t);
-
-        var i0 = Math.max(p.index * f, 0.001);
-        var i1 = Math.max(p.index * f * p.indexDecay, 0.001);
-        modGain.gain.setValueAtTime(i0, t);
-        modGain.gain.exponentialRampToValueAtTime(i1, t + p.iDec);
-        mod.connect(modGain);
-        modGain.connect(car.frequency);
-
-        var susLvl = Math.max(amp * p.sus, 0.0001);
-        vca.gain.setValueAtTime(0.0001, t);
-        vca.gain.exponentialRampToValueAtTime(Math.max(amp, 0.0002), t + p.atk);
-        vca.gain.exponentialRampToValueAtTime(susLvl, t + p.atk + p.dec);
-        var relStart = Math.max(t + dur, t + p.atk + p.dec + 0.01);
-        vca.gain.setValueAtTime(susLvl, relStart);
-        vca.gain.exponentialRampToValueAtTime(0.0001, relStart + p.rel);
-
-        car.connect(vca);
-        vca.connect(bus || sfxGain);
-
-        var stopAt = relStart + p.rel + 0.03;
-        car.start(t); car.stop(stopAt);
-        mod.start(t); mod.stop(stopAt);
+    function osc(type, f, t, stopAt, cents, bus) {
+        var o = ctx().createOscillator();
+        o.type = type;
+        o.frequency.setValueAtTime(f, t);
+        if (cents) o.detune.setValueAtTime(cents, t);
+        o.connect(bus);
+        o.start(t); o.stop(stopAt);
+        return o;
     }
 
-    // Renders one note, doubling it detuned for instruments with `spread`
-    // (cents) so leads and pads sit wider than a single bare oscillator.
-    function playNote(inst, note, t, dur, vel, bus) {
-        var p = INST[inst] || INST.lead;
-        var f = typeof note === 'number' ? note : freq(note);
-        if (p.spread) {
-            var d = Math.pow(2, p.spread / 1200);
-            fmNote(inst, f * d, t, dur, (vel || 1) * 0.55, bus);
-            fmNote(inst, f / d, t, dur, (vel || 1) * 0.55, bus);
-        } else {
-            fmNote(inst, f, t, dur, vel, bus);
+    // ADSR on a fresh gain node; returns { node, end } where end is when the
+    // release has finished.
+    function envGain(t, dur, amp, atk, dec, sus, rel, out) {
+        var g = ctx().createGain();
+        var peak = Math.max(amp, 0.0002), susLvl = Math.max(amp * sus, 0.0001);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(peak, t + atk);
+        g.gain.exponentialRampToValueAtTime(susLvl, t + atk + dec);
+        var relStart = Math.max(t + dur, t + atk + dec * 0.5);
+        g.gain.setValueAtTime(susLvl, relStart);
+        g.gain.exponentialRampToValueAtTime(0.0001, relStart + rel);
+        g.connect(out);
+        return { node: g, end: relStart + rel + 0.05 };
+    }
+
+    // A struck, ringing sound made of sine partials: [ratio, level, decay s].
+    function struck(f, t, amp, partials, out) {
+        var a = ctx();
+        partials.forEach(function (p) {
+            var g = a.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(Math.max(amp * p[1], 0.0002), t + 0.003);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + p[2]);
+            g.connect(out);
+            osc('sine', f * p[0], t, t + p[2] + 0.05, 0, g);
+        });
+    }
+
+    // Gentle pitch vibrato that fades in, for sustained voices.
+    function vibrato(oscs, t, endAt, rate, cents, delay) {
+        var a = ctx();
+        var lfo = a.createOscillator(), depth = a.createGain();
+        lfo.frequency.value = rate;
+        depth.gain.setValueAtTime(0, t);
+        depth.gain.linearRampToValueAtTime(cents, t + delay);
+        lfo.connect(depth);
+        oscs.forEach(function (o) { depth.connect(o.detune); });
+        lfo.start(t); lfo.stop(endAt);
+    }
+
+    function lowpass(f, q, out) {
+        var lp = ctx().createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = f;
+        lp.Q.value = q || 0.7;
+        lp.connect(out);
+        return lp;
+    }
+
+    var VOICES = {
+        // Celesta / glockenspiel: bright, short, ringing.
+        bell: function (f, t, dur, amp, out) {
+            struck(f, t, amp * 0.55, [[1, 1, 1.1], [2, 0.3, 0.6], [2.76, 0.12, 0.35], [5.4, 0.05, 0.18]], out);
+        },
+        // Flute: soft sine/triangle blend with breath and delayed vibrato.
+        lead: function (f, t, dur, amp, out) {
+            var e = envGain(t, dur, amp * 0.42, 0.05, 0.15, 0.8, 0.18, out);
+            var o1 = osc('sine', f, t, e.end, 0, e.node);
+            var tg = ctx().createGain(); tg.gain.value = 0.3; tg.connect(e.node);
+            var o2 = osc('triangle', f, t, e.end, 3, tg);
+            vibrato([o1, o2], t, e.end, 5.2, 9, 0.25);
+            breath(f * 2, t, Math.min(dur, 0.12), amp * 0.05, out);
+        },
+        // Brass section: detuned saws through a swelling low-pass filter.
+        brass: function (f, t, dur, amp, out) {
+            var e = envGain(t, dur, amp * 0.22, 0.04, 0.2, 0.8, 0.14, out);
+            var lp = lowpass(f * 1.5, 1.2, e.node);
+            lp.frequency.setValueAtTime(f * 1.5, t);
+            lp.frequency.exponentialRampToValueAtTime(Math.min(f * 7, 9000), t + 0.07);
+            lp.frequency.exponentialRampToValueAtTime(Math.min(f * 3.5, 6000), t + 0.3);
+            var os = [-8, 0, 7].map(function (c) { return osc('sawtooth', f, t, e.end, c, lp); });
+            vibrato(os, t, e.end, 5, 6, 0.3);
+        },
+        // Pizzicato double bass: round, short, woody.
+        bass: function (f, t, dur, amp, out) {
+            var e = envGain(t, Math.min(dur, 0.12), amp * 0.6, 0.004, 0.25, 0.3, 0.35, out);
+            var lp = lowpass(f * 5, 1, e.node);
+            lp.frequency.setValueAtTime(f * 8, t);
+            lp.frequency.exponentialRampToValueAtTime(f * 2.5, t + 0.2);
+            osc('triangle', f, t, e.end, 0, lp);
+            osc('sine', f, t, e.end, 0, e.node);
+        },
+        // Pizzicato strings: plucked saw with a fast-closing filter.
+        pluck: function (f, t, dur, amp, out) {
+            var e = envGain(t, 0.05, amp * 0.3, 0.003, 0.18, 0.15, 0.25, out);
+            var lp = lowpass(f * 6, 2, e.node);
+            lp.frequency.setValueAtTime(f * 9, t);
+            lp.frequency.exponentialRampToValueAtTime(f * 1.6, t + 0.18);
+            osc('sawtooth', f, t, e.end, -4, lp);
+            osc('sawtooth', f, t, e.end, 5, lp);
+        },
+        // String section pad: four detuned saws, darkened, slow bow.
+        pad: function (f, t, dur, amp, out) {
+            var e = envGain(t, dur, amp * 0.16, 0.5, 0.6, 0.85, 1.1, out);
+            var lp = lowpass(Math.min(Math.max(f * 4, 900), 2600), 0.5, e.node);
+            var os = [-14, -5, 5, 13].map(function (c) { return osc('sawtooth', f, t, e.end, c, lp); });
+            vibrato(os, t, e.end, 4.6, 5, 0.6);
+        },
+        // Church organ: stacked sine harmonics with a touch of chorus.
+        organ: function (f, t, dur, amp, out) {
+            var e = envGain(t, dur, amp * 0.3, 0.04, 0.2, 0.9, 0.25, out);
+            var os = [[1, 0.7], [2, 0.45], [3, 0.22], [4, 0.14], [0.5, 0.3]].map(function (h) {
+                var g = ctx().createGain(); g.gain.value = h[1]; g.connect(e.node);
+                return osc('sine', f * h[0], t, e.end, 0, g);
+            });
+            vibrato(os, t, e.end, 6.2, 4, 0.1);
+        },
+        // Tolling church bell: inharmonic partials with a long ring.
+        toll: function (f, t, dur, amp, out) {
+            struck(f, t, amp * 0.5, [[0.5, 0.5, 4.5], [1, 1, 3.6], [1.19, 0.5, 2.6], [1.5, 0.35, 2.2],
+                                     [2, 0.4, 1.8], [2.74, 0.2, 1.2], [3.0, 0.15, 0.9]], out);
         }
+    };
+
+    // A puff of band-passed noise: breath on the flute, chuffs on the brass.
+    function breath(centre, t, dur, amp, out) {
+        var a = ctx();
+        var s = a.createBufferSource(); s.buffer = noise();
+        var bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = centre; bp.Q.value = 1.2;
+        var g = a.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(Math.max(amp, 0.0002), t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.05);
+        s.connect(bp); bp.connect(g); g.connect(out);
+        s.start(t); s.stop(t + dur + 0.08);
+    }
+
+    function playNote(inst, note, t, dur, vel, bus) {
+        var f = typeof note === 'number' ? note : freq(note);
+        (VOICES[inst] || VOICES.lead)(f, t, dur, vel === undefined ? 1 : vel, bus || sfxGain);
     }
 
     // ---- drums ---------------------------------------------------------
@@ -200,14 +318,16 @@ SQ.Audio = (function () {
         else if (name === 'jingle') jingle(t, vel, bus);
     }
 
-    // One shake of sleigh bells: bright noise plus a cluster of inharmonic
-    // high bell partials, so it reads as metal rather than a hi-hat.
+    // One shake of sleigh bells: a burst of bright noise plus a scatter of
+    // tiny high bells at slightly random times, so it shimmers like metal.
     function jingle(t, vel, bus) {
         vel = vel || 0.4;
-        hat(t, vel * 1.4, bus, true);
-        [2637, 3322, 3951].forEach(function (f, i) {
-            fmNote('bell', f, t + i * 0.008, 0.08, vel * 0.35, bus || sfxGain);
-        });
+        var out = bus || sfxGain;
+        hat(t, vel * 0.45, out, true);
+        for (var i = 0; i < 4; i++) {
+            var f = 3800 + Math.random() * 3200;
+            struck(f, t + Math.random() * 0.025, vel * 0.12, [[1, 1, 0.14], [1.48, 0.4, 0.09]], out);
+        }
     }
 
     // Quick rising bell arpeggio for SFX.
@@ -282,8 +402,10 @@ SQ.Audio = (function () {
             n.push([b + 2, 0.9, 'bass', r, 0.55]);
             n.push([b + 3, 0.9, 'bass', FIFTH[r], 0.45]);
         });
-        beatline(n, 0, 1, 64, 'jingle', 0.35);
-        beatline(n, 0.5, 1, 64, 'hat', 0.18);
+        // strings sustaining the harmony underneath, one chord per bar
+        var CHORD = { 'G2': ['G3', 'B3', 'D4'], 'C3': ['G3', 'C4', 'E4'], 'A2': ['A3', 'C#4', 'E4'], 'D2': ['F#3', 'A3', 'D4'] };
+        JINGLE_ROOTS.forEach(function (r, bar) { seq(n, bar * 4, 3.8, 'pad', CHORD[r], 0.5); });
+        beatline(n, 0, 1, 64, 'jingle', 0.22);
         MUSIC.title = { bpm: 150, len: 64, loop: true, notes: n };
     })();
 
@@ -326,7 +448,7 @@ SQ.Audio = (function () {
             seq(n, b + 1, 0.6, 'pluck', [c[1], c[2]], 0.35);
             seq(n, b + 2, 0.6, 'pluck', [c[1], c[2]], 0.35);
         });
-        beatline(n, 1, 1, 24, 'jingle', 0.3);
+        beatline(n, 1, 1, 24, 'jingle', 0.2);
         beatline(n, 1, 3, 8, 'kick', 0.6);
         MUSIC.endPerfect = { bpm: 160, len: 25, loop: true, notes: n };
     })();
@@ -351,7 +473,7 @@ SQ.Audio = (function () {
         });
         beatline(n, 0, 2, 16, 'kick', 0.5);
         beatline(n, 1, 2, 16, 'snare', 0.3);
-        beatline(n, 0, 1, 32, 'jingle', 0.25);
+        beatline(n, 0, 1, 32, 'jingle', 0.18);
         MUSIC.endWin = { bpm: 128, len: 32, loop: true, notes: n };
     })();
 
@@ -447,28 +569,37 @@ SQ.Audio = (function () {
     }
 
     // ---- SFX -------------------------------------------------------------
-    function blip(f, t, dur, type, vel) {
-        var a = ctx();
-        var o = a.createOscillator(), g = a.createGain();
-        o.type = type || 'square';
-        o.frequency.setValueAtTime(f, a.currentTime + t);
-        g.gain.setValueAtTime(0.0001, a.currentTime + t);
-        g.gain.exponentialRampToValueAtTime(vel || 0.14, a.currentTime + t + 0.008);
-        g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t + dur);
-        o.connect(g); g.connect(sfxGain);
-        o.start(a.currentTime + t); o.stop(a.currentTime + t + dur + 0.02);
-    }
-
     function now(offset) { return ctx().currentTime + (offset || 0); }
 
+    // Browsers keep audio muted until the first user gesture, and they don't
+    // all agree on which events count (Safari ignores pointerdown, for one).
+    // So listen for every kind of first input and unlock on whichever the
+    // browser accepts, playing a silent sample inside the gesture as well --
+    // that's what finally convinces Safari. Once running, the title music
+    // that was waiting starts straight away.
+    var UNLOCK_EVENTS = ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'pointerup', 'mouseup', 'click', 'keydown'];
+    function unlock() {
+        var a = ctx();
+        if (a.state === 'running') {
+            flushPending();
+            UNLOCK_EVENTS.forEach(function (ev) { window.removeEventListener(ev, unlock, true); });
+            return;
+        }
+        try {
+            var s = a.createBufferSource();
+            s.buffer = a.createBuffer(1, 1, 22050);
+            s.connect(a.destination);
+            s.start(0);
+        } catch (e) { /* not fatal */ }
+        a.resume().then(function () { unlock(); }, function () { /* wait for a gesture */ });
+    }
+    UNLOCK_EVENTS.forEach(function (ev) { window.addEventListener(ev, unlock, true); });
+
     return {
-        unlock: function () {
-            var a = ctx();
-            if (a.state !== 'running') a.resume().then(flushPending, function () {});
-            else flushPending();
-        },
+        unlock: unlock,
         isMuted: function () { return muted; },
         nowPlaying: function () { return currentTrack || pendingTrack; },
+        _debug: function () { return { state: actx && actx.state, current: currentTrack, pending: pendingTrack }; },
         toggleMute: function () {
             muted = !muted;
             var a = ctx();
@@ -479,10 +610,10 @@ SQ.Audio = (function () {
         stopMusic: stopMusic,
 
         // --- interface blips ---
-        select: function () { blip(440, 0, 0.06, 'square', 0.12); },
-        confirm: function () { blip(523, 0, 0.07, 'square', 0.13); blip(659, 0.07, 0.1, 'square', 0.13); },
-        tick: function () { blip(880, 0, 0.03, 'square', 0.06); },
-        tickUrgent: function () { blip(1046, 0, 0.05, 'square', 0.1); },
+        select: function () { struck(784, now(0.005), 0.22, [[1, 1, 0.25], [4, 0.15, 0.06]], sfxGain); },
+        confirm: function () { var t = now(0.005); playNote('bell', 'C6', t, 0.1, 0.6); playNote('bell', 'E6', t + 0.07, 0.1, 0.6); },
+        tick: function () { struck(1568, now(0.005), 0.08, [[1, 1, 0.08]], sfxGain); },
+        tickUrgent: function () { struck(2093, now(0.005), 0.12, [[1, 1, 0.1]], sfxGain); },
 
         // --- Christmas sounds ---
         // Sleigh bells: a quick flurry of metallic shakes.

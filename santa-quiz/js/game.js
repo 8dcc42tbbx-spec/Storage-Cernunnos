@@ -365,11 +365,7 @@ SQ.Game = (function () {
             window.addEventListener('keydown', handleKey);
 
             SQ.Audio.playMusic('title');
-            var unlockAudio = function () {
-                SQ.Audio.unlock();
-                window.removeEventListener('pointerdown', unlockAudio);
-            };
-            window.addEventListener('pointerdown', unlockAudio);
+            // audio.js unlocks itself on the first user gesture of any kind.
 
             requestAnimationFrame(loop);
         }
