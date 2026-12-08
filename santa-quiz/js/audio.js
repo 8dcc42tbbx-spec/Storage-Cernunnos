@@ -361,9 +361,9 @@ SQ.Audio = (function () {
     // ---- TRACKS ---------------------------------------------------------
     var MUSIC = {};
 
-    // Every melody here is a public-domain carol: Jingle Bells (Pierpont,
-    // 1857), We Wish You a Merry Christmas (trad. English) and Deck the Halls
-    // (trad. Welsh).
+    // Every melody here is a public-domain carol: Deck the Halls (trad.
+    // Welsh), Jingle Bells (Pierpont, 1857) and We Wish You a Merry Christmas
+    // (trad. English). Keep it that way -- the game is published openly.
 
     // Builds a melody from [pitch, beats] pairs (pitch null = rest).
     function melody(out, beat, inst, pairs, vel) {
@@ -390,23 +390,61 @@ SQ.Audio = (function () {
                         'G2', 'G2', 'G2', 'G2', 'C3', 'G2', 'D2', 'G2'];
     var FIFTH = { 'G2': 'D3', 'C3': 'G3', 'A2': 'E3', 'D2': 'A2' };
 
-    // TITLE -- Jingle Bells on bells and brass, sleigh bells on every beat.
+    // Deck the Halls, full verse in F. 64 beats of 4/4.
+    var DECK_PHRASE = [                     // "Deck the halls ... fa la la la la, la la la la"
+        ['C5', 1.5], ['Bb4', 0.5], ['A4', 1], ['G4', 1],
+        ['F4', 1], ['G4', 1], ['A4', 1], ['F4', 1],
+        ['G4', 0.5], ['A4', 0.5], ['Bb4', 0.5], ['G4', 0.5], ['A4', 1.5], ['G4', 0.5],
+        ['F4', 1], ['E4', 1], ['F4', 2]
+    ];
+    var DECK = DECK_PHRASE.concat(DECK_PHRASE, [
+        ['G4', 1.5], ['A4', 0.5], ['Bb4', 1], ['G4', 1],      // "Don we now our gay apparel"
+        ['A4', 1.5], ['Bb4', 0.5], ['C5', 1], ['G4', 1],
+        ['A4', 0.5], ['B4', 0.5], ['C5', 1], ['D5', 0.5], ['E5', 0.5], ['F5', 1],
+        ['E5', 1], ['D5', 1], ['C5', 2],
+        ['C5', 1.5], ['Bb4', 0.5], ['A4', 1], ['G4', 1],      // "Troll the ancient Yuletide carol"
+        ['F4', 1], ['G4', 1], ['A4', 1], ['F4', 1],
+        ['D5', 0.5], ['D5', 0.5], ['D5', 0.5], ['D5', 0.5], ['C5', 1.5], ['Bb4', 0.5],
+        ['A4', 1], ['G4', 1], ['F4', 2]
+    ]);
+    // Harmony as [beat, beats, chord name], 16 bars.
+    var CH = {
+        F: ['F2', ['F3', 'A3', 'C4']], C: ['C2', ['E3', 'G3', 'C4']], C7: ['C2', ['E3', 'Bb3', 'C4']],
+        Gm: ['G2', ['G3', 'Bb3', 'D4']], Dm: ['D2', ['F3', 'A3', 'D4']], Bb: ['Bb1', ['F3', 'Bb3', 'D4']]
+    };
+    var DECK_CHORDS = [];
+    [['F', 4], ['F', 4], ['Gm', 2], ['F', 2], ['C7', 2], ['F', 2]].forEach(function (c) { DECK_CHORDS.push(c); });
+    DECK_CHORDS = DECK_CHORDS.concat(DECK_CHORDS, [
+        ['C7', 4], ['F', 2], ['C', 2], ['F', 2], ['Dm', 2], ['C', 4],
+        ['F', 4], ['F', 4], ['Bb', 4], ['F', 1], ['C7', 1], ['F', 2]
+    ]);
+
+    // TITLE -- Deck the Halls on celesta and flute over strings and
+    // pizzicato bass, with a brass lift on every "fa la la".
     (function () {
         var n = [];
-        melody(n, 0, 'bell', JINGLE, 0.55);
-        melody(n, 0, 'lead', JINGLE, 0.32);
-        JINGLE_ROOTS.forEach(function (r, bar) {
-            var b = bar * 4;
-            n.push([b, 0.9, 'bass', r, 0.55]);
-            n.push([b + 1, 0.9, 'bass', FIFTH[r], 0.45]);
-            n.push([b + 2, 0.9, 'bass', r, 0.55]);
-            n.push([b + 3, 0.9, 'bass', FIFTH[r], 0.45]);
+        melody(n, 0, 'bell', DECK, 0.5);
+        melody(n, 0, 'lead', DECK, 0.36);
+        // brass doubles the melody on the fa-la-la bars (3-4 of each phrase)
+        [8, 24, 40, 56].forEach(function (startBeat) {
+            var beat = 0;
+            DECK.forEach(function (p) {
+                if (beat >= startBeat && beat < startBeat + 8) n.push([beat, p[1] * 0.9, 'brass', p[0], 0.42]);
+                beat += p[1];
+            });
         });
-        // strings sustaining the harmony underneath, one chord per bar
-        var CHORD = { 'G2': ['G3', 'B3', 'D4'], 'C3': ['G3', 'C4', 'E4'], 'A2': ['A3', 'C#4', 'E4'], 'D2': ['F#3', 'A3', 'D4'] };
-        JINGLE_ROOTS.forEach(function (r, bar) { seq(n, bar * 4, 3.8, 'pad', CHORD[r], 0.5); });
-        beatline(n, 0, 1, 64, 'jingle', 0.22);
-        MUSIC.title = { bpm: 150, len: 64, loop: true, notes: n };
+        var beat = 0;
+        DECK_CHORDS.forEach(function (c) {
+            var ch = CH[c[0]];
+            seq(n, beat, c[1] - 0.15, 'pad', ch[1], 0.45);
+            for (var i = 0; i < c[1]; i += 2) {
+                n.push([beat + i, 0.9, 'bass', ch[0], 0.6]);
+                if (i + 1 < c[1]) n.push([beat + i + 1, 0.9, 'bass', ch[1][1].replace(/\d/, function (d) { return d - 1; }), 0.45]);
+            }
+            beat += c[1];
+        });
+        beatline(n, 0, 1, 64, 'jingle', 0.2);
+        MUSIC.title = { bpm: 132, len: 64, loop: true, notes: n };
     })();
 
     // QUESTION -- tension bed under the answer window. Nearly featureless so
@@ -453,44 +491,41 @@ SQ.Audio = (function () {
         MUSIC.endPerfect = { bpm: 160, len: 25, loop: true, notes: n };
     })();
 
-    // ENDING: WIN (a reindeer or two short) -- Deck the Halls on plucks and
-    // lead, a bit lighter: a happy ending, not the full fanfare. F major.
+    // ENDING: WIN (a reindeer or two short) -- Jingle Bells, light and
+    // bouncy on flute and pizzicato: a happy ending, not the full fanfare.
     (function () {
         var n = [];
-        var DECK = [
-            ['C5', 1.5], ['Bb4', 0.5], ['A4', 1], ['G4', 1],
-            ['F4', 1], ['G4', 1], ['A4', 1], ['F4', 1],
-            ['G4', 0.5], ['A4', 0.5], ['Bb4', 0.5], ['G4', 0.5], ['A4', 1.5], ['G4', 0.5],
-            ['F4', 1], ['E4', 1], ['F4', 2]
-        ];
-        melody(n, 0, 'lead', DECK, 0.55);
-        melody(n, 16, 'lead', DECK, 0.55);
-        melody(n, 16, 'bell', DECK, 0.3);
-        var roots = ['F2', 'F2', 'C2', 'F2', 'F2', 'F2', 'C2', 'F2'];
-        roots.forEach(function (r, bar) {
-            n.push([bar * 4, 1.8, 'bass', r, 0.55]);
-            n.push([bar * 4 + 2, 1.8, 'bass', r === 'F2' ? 'C3' : 'G2', 0.45]);
+        melody(n, 0, 'lead', JINGLE, 0.55);
+        melody(n, 0, 'bell', JINGLE, 0.3);
+        var CHORD = { 'G2': ['G3', 'B3', 'D4'], 'C3': ['G3', 'C4', 'E4'], 'A2': ['A3', 'C#4', 'E4'], 'D2': ['F#3', 'A3', 'D4'] };
+        JINGLE_ROOTS.forEach(function (r, bar) {
+            var b = bar * 4;
+            n.push([b, 0.9, 'bass', r, 0.55]);
+            n.push([b + 2, 0.9, 'bass', FIFTH[r], 0.45]);
+            seq(n, b + 1, 0.5, 'pluck', CHORD[r], 0.3);
+            seq(n, b + 3, 0.5, 'pluck', CHORD[r], 0.3);
         });
-        beatline(n, 0, 2, 16, 'kick', 0.5);
-        beatline(n, 1, 2, 16, 'snare', 0.3);
-        beatline(n, 0, 1, 32, 'jingle', 0.18);
-        MUSIC.endWin = { bpm: 128, len: 32, loop: true, notes: n };
+        beatline(n, 0, 1, 64, 'jingle', 0.16);
+        MUSIC.endWin = { bpm: 144, len: 64, loop: true, notes: n };
     })();
 
-    // ENDING: CANCELLED -- Jingle Bells again, but slow, in G minor, on organ
-    // with a tolling bell. The joke is that it's the title tune, deflated.
+    // ENDING: CANCELLED -- the title tune again, but slow, in F minor, on
+    // organ with a tolling bell. The joke is that it's Deck the Halls, deflated.
     (function () {
         var n = [];
         var SAD = [
-            ['Bb4', 1], ['Bb4', 1], ['Bb4', 2], ['Bb4', 1], ['Bb4', 1], ['Bb4', 2],
-            ['Bb4', 1], ['D5', 1], ['G4', 1.5], ['A4', 0.5], ['Bb4', 4]
+            ['C5', 1.5], ['Bb4', 0.5], ['Ab4', 1], ['G4', 1],
+            ['F4', 1], ['G4', 1], ['Ab4', 1], ['F4', 1],
+            ['G4', 0.5], ['Ab4', 0.5], ['Bb4', 0.5], ['G4', 0.5], ['Ab4', 1.5], ['G4', 0.5],
+            ['F4', 1], ['E4', 1], ['F4', 2]
         ];
         melody(n, 0, 'organ', SAD, 0.8);
-        seq(n, 0, 3.8, 'pad', ['G2', 'Bb2', 'D3'], 0.32);
-        seq(n, 4, 3.8, 'pad', ['Eb2', 'G2', 'Bb2'], 0.32);
-        seq(n, 8, 3.8, 'pad', ['C3', 'Eb3', 'G3'], 0.32);
-        seq(n, 12, 3.8, 'pad', ['D2', 'F#2', 'A2'], 0.32);
-        run(n, 0, 4, 'toll', ['G1', 'G1', 'G1', 'G1'], 0.45, 3.5);
+        seq(n, 0, 3.8, 'pad', ['F2', 'Ab2', 'C3'], 0.32);
+        seq(n, 4, 3.8, 'pad', ['Db2', 'F2', 'Ab2'], 0.32);
+        seq(n, 8, 3.8, 'pad', ['Bb1', 'Db2', 'F2'], 0.32);
+        seq(n, 12, 1.8, 'pad', ['C2', 'E2', 'G2'], 0.32);
+        seq(n, 14, 1.8, 'pad', ['F1', 'C2', 'F2'], 0.32);
+        run(n, 0, 4, 'toll', ['F1', 'F1', 'F1', 'F1'], 0.45, 3.5);
         beatline(n, 0, 2, 8, 'timpLo', 0.45);
         MUSIC.endCancelled = { bpm: 58, len: 16, loop: true, notes: n };
     })();
