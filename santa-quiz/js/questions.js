@@ -15,92 +15,92 @@ var SQ = SQ || {};
 SQ.QUESTIONS = [
     {
         reindeer: 'dasher',
-        category: 'MOVIES',
-        question: 'IN HOME ALONE, WHERE ARE THE MCCALLISTERS FLYING WHEN THEY ACCIDENTALLY LEAVE KEVIN BEHIND?',
-        options: ['NEW YORK', 'FLORIDA', 'PARIS', 'LONDON'],
+        category: 'Movies',
+        question: 'In Home Alone, where are the McCallisters flying when they accidentally leave Kevin behind?',
+        options: ['New York', 'Florida', 'Paris', 'London'],
         correct: 2,
-        fact: 'PARIS! IN THE SEQUEL THE FAMILY HEADS FOR FLORIDA WHILE KEVIN ENDS UP ALONE IN NEW YORK.'
+        fact: 'Paris! In the sequel the family heads for Florida while Kevin ends up alone in New York.'
     },
     {
         reindeer: 'dancer',
-        category: 'MUSIC',
-        question: 'IN WHAT YEAR WAS MARIAH CAREY\'S "ALL I WANT FOR CHRISTMAS IS YOU" FIRST RELEASED?',
+        category: 'Music',
+        question: 'In what year was Mariah Carey\'s "All I Want for Christmas Is You" first released?',
         options: ['1989', '1994', '1999', '2004'],
         correct: 1,
-        fact: '1994 -- BUT IT DIDN\'T REACH NUMBER 1 ON THE US BILLBOARD HOT 100 UNTIL DECEMBER 2019, 25 YEARS LATER.'
+        fact: '1994 -- but it didn\'t reach number 1 on the US Billboard Hot 100 until December 2019, 25 years later.'
     },
     {
         reindeer: 'prancer',
-        category: 'MOVIES',
-        question: 'IN ELF, BUDDY SAYS ELVES STICK TO FOUR MAIN FOOD GROUPS: CANDY, CANDY CANES, CANDY CORNS AND... WHAT?',
-        options: ['GINGERBREAD', 'HOT CHOCOLATE', 'EGGNOG', 'SYRUP'],
+        category: 'Movies',
+        question: 'In Elf, Buddy says elves stick to four main food groups: candy, candy canes, candy corns and... what?',
+        options: ['Gingerbread', 'Hot chocolate', 'Eggnog', 'Syrup'],
         correct: 3,
-        fact: 'SYRUP! WHICH EXPLAINS WHY BUDDY POURS IT ALL OVER HIS BREAKFAST SPAGHETTI.'
+        fact: 'Syrup! Which explains why Buddy pours it all over his breakfast spaghetti.'
     },
     {
         reindeer: 'vixen',
-        category: 'TRADITIONS',
-        question: 'WHICH COUNTRY IS CREDITED WITH STARTING THE TRADITION OF THE DECORATED CHRISTMAS TREE?',
-        options: ['GERMANY', 'ENGLAND', 'NORWAY', 'USA'],
+        category: 'Traditions',
+        question: 'Which country is credited with starting the tradition of the decorated Christmas tree?',
+        options: ['Germany', 'England', 'Norway', 'USA'],
         correct: 0,
-        fact: 'GERMANY, AROUND THE 1500S. QUEEN VICTORIA\'S GERMAN HUSBAND, PRINCE ALBERT, MADE IT A CRAZE IN BRITAIN.'
+        fact: 'Germany, around the 1500s. Queen Victoria\'s German husband, Prince Albert, made it a craze in Britain.'
     },
     {
         reindeer: 'comet',
         category: 'TV',
-        question: 'THE SIMPSONS\' VERY FIRST FULL EPISODE, IN 1989, WAS A CHRISTMAS SPECIAL. WHAT WAS IT CALLED?',
+        question: 'The Simpsons\' very first full episode, in 1989, was a Christmas special. What was it called?',
         options: [
-            'MIRACLE ON EVERGREEN TERRACE',
-            'MARGE BE NOT PROUD',
-            'SIMPSONS ROASTING ON AN OPEN FIRE',
-            'GRIFT OF THE MAGI'
+            'Miracle on Evergreen Terrace',
+            'Marge Be Not Proud',
+            'Simpsons Roasting on an Open Fire',
+            'Grift of the Magi'
         ],
         correct: 2,
-        fact: 'SIMPSONS ROASTING ON AN OPEN FIRE -- THE ONE WHERE THE FAMILY ADOPTS SANTA\'S LITTLE HELPER.'
+        fact: 'Simpsons Roasting on an Open Fire -- the one where the family adopts Santa\'s Little Helper.'
     },
     {
         reindeer: 'cupid',
-        category: 'MUSIC',
-        question: 'BOB GELDOF CO-WROTE BAND AID\'S 1984 HIT "DO THEY KNOW IT\'S CHRISTMAS?" WITH WHICH MUSICIAN?',
-        options: ['MIDGE URE', 'BONO', 'STING', 'GEORGE MICHAEL'],
+        category: 'Music',
+        question: 'Bob Geldof co-wrote Band Aid\'s 1984 hit "Do They Know It\'s Christmas?" with which musician?',
+        options: ['Midge Ure', 'Bono', 'Sting', 'George Michael'],
         correct: 0,
-        fact: 'MIDGE URE OF ULTRAVOX. BONO, STING AND GEORGE MICHAEL ALL SANG ON THE RECORD.'
+        fact: 'Midge Ure of Ultravox. Bono, Sting and George Michael all sang on the record.'
     },
     {
         reindeer: 'donner',
-        category: 'MOVIES',
-        question: 'IN DIE HARD, WHAT IS THE NAME OF THE LA SKYSCRAPER WHERE THE CHRISTMAS PARTY IS HELD?',
-        options: ['GRUBER BUILDING', 'NAKATOMI PLAZA', 'TAKAGI TOWER', 'MCCLANE CENTRE'],
+        category: 'Movies',
+        question: 'In Die Hard, what is the name of the LA skyscraper where the Christmas party is held?',
+        options: ['Gruber Building', 'Nakatomi Plaza', 'Takagi Tower', 'McClane Centre'],
         correct: 1,
-        fact: 'NAKATOMI PLAZA -- REALLY FOX PLAZA, 20TH CENTURY FOX\'S OWN OFFICE TOWER IN CENTURY CITY.'
+        fact: 'Nakatomi Plaza -- really Fox Plaza, 20th Century Fox\'s own office tower in Century City.'
     },
     {
         reindeer: 'blitzen',
-        category: 'TRADITIONS',
-        question: 'IN ICELAND, HOW MANY MISCHIEVOUS YULE LADS VISIT CHILDREN IN THE NIGHTS BEFORE CHRISTMAS?',
+        category: 'Traditions',
+        question: 'In Iceland, how many mischievous Yule Lads visit children in the nights before Christmas?',
         options: ['3', '7', '9', '13'],
         correct: 3,
-        fact: '13 -- ONE A NIGHT, LEAVING GIFTS IN SHOES ON THE WINDOWSILL. NAUGHTY KIDS GET A ROTTEN POTATO.'
+        fact: '13 -- one a night, leaving gifts in shoes on the windowsill. Naughty kids get a rotten potato.'
     },
     {
         reindeer: 'rudolph',
         category: 'TV',
-        question: 'IN THE 1964 STOP-MOTION TV SPECIAL RUDOLPH THE RED-NOSED REINDEER, WHAT DOES HERMEY THE ELF WANT TO BE?',
-        options: ['A TOYMAKER', 'A PILOT', 'A DENTIST', 'A CHEF'],
+        question: 'In the 1964 stop-motion TV special Rudolph the Red-Nosed Reindeer, what does Hermey the elf want to be?',
+        options: ['A toymaker', 'A pilot', 'A dentist', 'A chef'],
         correct: 2,
-        fact: 'A DENTIST! HE LATER PUTS IT TO GOOD USE PULLING THE ABOMINABLE SNOW MONSTER\'S TEETH.'
+        fact: 'A dentist! He later puts it to good use pulling the Abominable Snow Monster\'s teeth.'
     }
 ];
 
 // Display name + accent colour (collar / fallback art) per reindeer.
 SQ.REINDEER = {
-    dasher:  { name: 'DASHER',  accent: '#3a7bd5' },
-    dancer:  { name: 'DANCER',  accent: '#e26aa8' },
-    prancer: { name: 'PRANCER', accent: '#e0a526' },
-    vixen:   { name: 'VIXEN',   accent: '#8a52c8' },
-    comet:   { name: 'COMET',   accent: '#4cc9d8' },
-    cupid:   { name: 'CUPID',   accent: '#d8344a' },
-    donner:  { name: 'DONNER',  accent: '#7a8696' },
-    blitzen: { name: 'BLITZEN', accent: '#f2d43a' },
-    rudolph: { name: 'RUDOLPH', accent: '#2f8f4e' }
+    dasher:  { name: 'Dasher',  accent: '#3a7bd5' },
+    dancer:  { name: 'Dancer',  accent: '#e26aa8' },
+    prancer: { name: 'Prancer', accent: '#e0a526' },
+    vixen:   { name: 'Vixen',   accent: '#8a52c8' },
+    comet:   { name: 'Comet',   accent: '#4cc9d8' },
+    cupid:   { name: 'Cupid',   accent: '#d8344a' },
+    donner:  { name: 'Donner',  accent: '#7a8696' },
+    blitzen: { name: 'Blitzen', accent: '#f2d43a' },
+    rudolph: { name: 'Rudolph', accent: '#2f8f4e' }
 };

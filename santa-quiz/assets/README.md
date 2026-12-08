@@ -9,5 +9,7 @@ art for that slot (see js/images.js). The canvas renders at 1920x1080
                     reindeer_<name>_{asleep,awake}  (dasher dancer prancer
                     vixen comet cupid donner blitzen rudolph)
 
-21:9 scenes are drawn full width from the top; the answer panel covers
-the bottom fifth (the floor), so keep faces in the upper part.
+21:9 scenes are drawn whole, full width, with the answer panel in the
+64px strip underneath. Speech overlays the top ~25px (the rafters).
+
+fonts/chewy.woff2 is the game's lettering (Apache 2.0, see LICENSE-chewy.txt).

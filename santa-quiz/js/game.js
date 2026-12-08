@@ -26,16 +26,16 @@ SQ.Game = (function () {
     var hoverChoice = -1;
 
     var CRAWL = [
-        'CHRISTMAS EVE AT THE NORTH POLE. THE SACKS ARE PACKED. THE SLEIGH IS POLISHED.',
-        'BUT LAST NIGHT THE ELVES THREW THEIR CHRISTMAS PARTY... AND THE REINDEER DANCED UNTIL DAWN.',
-        'NOW ALL NINE ARE FAST ASLEEP IN THE STABLE, SNORING LIKE FOGHORNS.',
-        'AND EVERY ELF KNOWS THERE IS ONLY ONE WAY TO WAKE A SLEEPING REINDEER...'
+        'Christmas Eve at the North Pole. The sacks are packed. The sleigh is polished.',
+        'But last night the elves threw their Christmas party... and the reindeer danced until dawn.',
+        'Now all nine are fast asleep in the stable, snoring like foghorns.',
+        'And every elf knows there is only one way to wake a sleeping reindeer...'
     ];
     var SANTA_INTRO = [
-        'HO HO HO! THANK GOODNESS YOU\'RE HERE. I\'M IN A BIT OF A PICKLE.',
-        'A REINDEER WILL ONLY WAKE FOR A TRUE CHRISTMAS FACT, WHISPERED RIGHT INTO ITS EAR.',
-        'ONE QUESTION FOR EACH OF MY NINE. GET IT RIGHT AND UP THEY JUMP!',
-        'BUT EVERY WRONG ANSWER BLOWS OUT A LANTERN. LOSE ALL THREE AND CHRISTMAS IS CANCELLED. NO PRESSURE! HO HO HO!'
+        'Ho ho ho! Thank goodness you\'re here. I\'m in a bit of a pickle.',
+        'A reindeer will only wake for a true Christmas fact, whispered right into its ear.',
+        'One question for each of my nine. Get it right and up they jump!',
+        'But every wrong answer blows out a lantern. Lose all three and Christmas is cancelled. No pressure! Ho ho ho!'
     ];
 
     function q() { return SQ.QUESTIONS[qIndex]; }
@@ -166,7 +166,7 @@ SQ.Game = (function () {
 
     function hitTest(x, y) {
         if (state === 'QUESTION') return choiceAt(x, y) >= 0 ? 'PICK' : null;
-        if (state === 'TITLE' && y >= SQ.HEIGHT - 14) return 'FULLSCREEN';
+        if (state === 'TITLE' && y >= SQ.HEIGHT - 11) return 'FULLSCREEN';
         return 'ADVANCE';
     }
 
@@ -183,6 +183,8 @@ SQ.Game = (function () {
     }
 
     // ---------------------------------------------------------------- draw
+    // The paintings are 21:9, so at full width they fill exactly the top
+    // SCENE_H pixels: nothing is cropped, and the panel sits underneath.
     var SH = SQ.SCENE_H;
 
     function drawStoryScene(t) {
@@ -215,7 +217,15 @@ SQ.Game = (function () {
 
     // Santa speaking from wherever he is (on- or off-screen), adventure style.
     function santaSays(text) {
-        SQ.UI.drawSpeech(ctx, text, SQ.WIDTH / 2, 6, SQ.SPEECH.santa);
+        SQ.UI.drawSpeech(ctx, text, SQ.WIDTH / 2, 4, SQ.SPEECH.santa);
+    }
+
+    // A little wooden name sign, bottom-left of the painting.
+    function nameplate(name) {
+        var C = SQ.COLORS, nw = SQ.UI.measure(name, 8) + 10;
+        SQ.Art._rect(ctx, 6, SH - 15, nw, 11, C.woodDark);
+        SQ.Art._rect(ctx, 6, SH - 15, nw, 0.75, C.gold);
+        SQ.UI.text(ctx, name, 11, SH - 13.5, 8, C.gold);
     }
 
     function draw(t) {
@@ -223,25 +233,23 @@ SQ.Game = (function () {
 
         if (state === 'TITLE') {
             if (!SQ.Images.draw(ctx, 'title', 0, 0, SQ.WIDTH, SQ.HEIGHT)) SQ.Art.drawTitle(ctx, t);
-            SQ.UI.drawLogo(ctx, "SANTA'S", SQ.WIDTH / 2, 14, 3, C.white);
-            SQ.UI.drawLogo(ctx, 'WAKE-UP CALL', SQ.WIDTH / 2, 42, 4, '#ff5a4a');
-            var by = SQ.HEIGHT - 72;
-            SQ.UI.drawScrim(ctx, 0, by, SQ.WIDTH, 58, 0.6);
-            SQ.UI.drawCentered(ctx, 'NINE SLEEPING REINDEER. NINE QUESTIONS.', SQ.WIDTH / 2, by + 4, 2, C.white);
-            SQ.UI.drawCentered(ctx, 'THREE WRONG AND CHRISTMAS IS CANCELLED.', SQ.WIDTH / 2, by + 22, 2, '#c8b8f0');
-            SQ.UI.drawBlinkPrompt(ctx, 'CLICK TO BEGIN', SQ.WIDTH / 2, by + 42, t, 1, C.gold);
-            SQ.UI.drawScrim(ctx, 0, SQ.HEIGHT - 14, SQ.WIDTH, 14, 0.8);
-            SQ.UI.drawCentered(ctx, 'FULLSCREEN  (F)   -   M MUTES', SQ.WIDTH / 2, SQ.HEIGHT - 11, 1, '#9a8ac0');
+            SQ.UI.drawLogo(ctx, "Santa's", SQ.WIDTH / 2, 10, 24, C.white);
+            SQ.UI.drawLogo(ctx, 'Wake-Up Call', SQ.WIDTH / 2, 32, 40, '#ff5a4a');
+            var by = SQ.HEIGHT - 52;
+            SQ.UI.drawFade(ctx, by - 14, SQ.HEIGHT - by + 14, 0.75);
+            SQ.UI.drawCentered(ctx, 'Nine sleeping reindeer. Nine questions.', SQ.WIDTH / 2, by, 12, C.white, { outline: 1 });
+            SQ.UI.drawCentered(ctx, 'Three wrong and Christmas is cancelled.', SQ.WIDTH / 2, by + 14, 12, '#c8b8f0', { outline: 1 });
+            SQ.UI.drawBlinkPrompt(ctx, 'Click to begin', SQ.WIDTH / 2, by + 30, t, 9, C.gold);
+            SQ.UI.drawCentered(ctx, 'Fullscreen (F)   -   M mutes', SQ.WIDTH / 2, SQ.HEIGHT - 9, 7, '#9a8ac0');
             return;
         }
 
         if (state === 'CRAWL') {
             drawStoryScene(t);
-            SQ.UI.drawSpeech(ctx, CRAWL[pageIndex], SQ.WIDTH / 2, 8, SQ.SPEECH.narrator);
-            var py = SQ.Images.has('scene_story') ? SQ.ART_H : SH;
-            SQ.UI.drawPanelBg(ctx, py);
-            SQ.UI.drawCentered(ctx, (pageIndex + 1) + ' / ' + CRAWL.length, SQ.WIDTH / 2, py + (SQ.HEIGHT - py) / 2 - 18, 2, SQ.PANEL.letter);
-            SQ.UI.drawBlinkPrompt(ctx, 'CLICK TO CONTINUE', SQ.WIDTH / 2, py + (SQ.HEIGHT - py) / 2 + 6, t, 2, SQ.PANEL.choice);
+            SQ.UI.drawSpeech(ctx, CRAWL[pageIndex], SQ.WIDTH / 2, 4, SQ.SPEECH.narrator);
+            SQ.UI.drawPanelBg(ctx);
+            SQ.UI.drawCentered(ctx, (pageIndex + 1) + ' / ' + CRAWL.length, SQ.WIDTH / 2, SH + 14, 9, SQ.PANEL.letter);
+            SQ.UI.drawBlinkPrompt(ctx, 'Click to continue', SQ.WIDTH / 2, SH + 32, t, 11, SQ.PANEL.choice);
             return;
         }
 
@@ -251,7 +259,7 @@ SQ.Game = (function () {
             santaSays(SANTA_INTRO[pageIndex]);
             SQ.UI.drawPanelBg(ctx);
             SQ.UI.drawStatus(ctx, t, 0, SQ.QUESTIONS.length, awake, strikes, outAt);
-            SQ.UI.drawBlinkPrompt(ctx, 'CLICK TO CONTINUE', SQ.WIDTH / 2, SH + 50, t, 2, SQ.PANEL.choice);
+            SQ.UI.drawBlinkPrompt(ctx, 'Click to continue', SQ.WIDTH / 2, SH + 28, t, 11, SQ.PANEL.choice);
             return;
         }
 
@@ -260,10 +268,10 @@ SQ.Game = (function () {
             santaSays(line);
             SQ.UI.drawPanelBg(ctx);
             SQ.UI.drawStatus(ctx, t, qIndex + 1, SQ.QUESTIONS.length, awake, strikes, outAt);
-            SQ.UI.drawCentered(ctx, 'REINDEER ' + (qIndex + 1) + ' OF ' + SQ.QUESTIONS.length + ': ' + info(qIndex).name,
-                SQ.WIDTH / 2, SH + 22, 3, C.gold);
-            SQ.UI.drawCentered(ctx, 'CATEGORY: ' + q().category, SQ.WIDTH / 2, SH + 52, 2, SQ.PANEL.choice);
-            SQ.UI.drawBlinkPrompt(ctx, 'CLICK TO WAKE ' + info(qIndex).name, SQ.WIDTH / 2, SH + 78, t, 2, C.white);
+            SQ.UI.drawCentered(ctx, 'Reindeer ' + (qIndex + 1) + ' of ' + SQ.QUESTIONS.length + ': ' + info(qIndex).name,
+                SQ.WIDTH / 2, SH + 13, 17, C.gold, { family: SQ.FONT_LOGO });
+            SQ.UI.drawCentered(ctx, 'Category: ' + q().category, SQ.WIDTH / 2, SH + 33, 10, SQ.PANEL.choice);
+            SQ.UI.drawBlinkPrompt(ctx, 'Click to wake ' + info(qIndex).name, SQ.WIDTH / 2, SH + 48, t, 10, C.white);
             return;
         }
 
@@ -274,30 +282,24 @@ SQ.Game = (function () {
 
             if (isRevealed && !gotIt) drawSantaScene(t, strikes >= 2 ? 'despair' : 'worried');
             else drawReindeerScene(t, qIndex, gotIt);
-
-            // Nameplate on the stall, bottom-left of the scene.
-            if (!isRevealed || gotIt) {
-                var name = info(qIndex).name, nw = SQ.textWidth(name, 1) + 10;
-                SQ.Art._rect(ctx, 6, SH - 16, nw, 11, C.woodDark);
-                SQ.Art._rect(ctx, 6, SH - 16, nw, 1, C.gold);
-                SQ.drawText(ctx, name, 11, SH - 13, 1, C.gold);
-            }
+            if (!isRevealed || gotIt) nameplate(info(qIndex).name);
 
             santaSays(isRevealed ? cur.fact : cur.question);
 
             SQ.UI.drawPanelBg(ctx);
             SQ.UI.drawStatus(ctx, t, qIndex + 1, SQ.QUESTIONS.length, awake, strikes, outAt);
+            SQ.UI.drawChoices(ctx, cur.options, cur.correct, isRevealed, picked, hoverChoice);
             if (isRevealed) {
+                // Verdict on the right of the panel, clear of the answers.
                 var verdict, vColor = gotIt ? SQ.PANEL.right : SQ.PANEL.wrong;
-                if (gotIt) verdict = 'CORRECT! ' + info(qIndex).name + ' IS AWAKE!';
-                else if (strikes >= SQ.MAX_STRIKES) verdict = 'THE LAST LANTERN GOES OUT!';
-                else verdict = 'WRONG! A LANTERN GOES OUT.';
-                SQ.UI.drawCentered(ctx, verdict, SQ.WIDTH / 2, SQ.HEIGHT - 17, 2, vColor);
-                SQ.UI.drawBlinkPrompt(ctx, 'CLICK TO CONTINUE', (66 + SQ.WIDTH - 94) / 2, SH + 7, t, 1, C.white);
+                if (gotIt) verdict = 'Correct! ' + info(qIndex).name + ' is awake!';
+                else if (strikes >= SQ.MAX_STRIKES) verdict = 'The last lantern goes out!';
+                else verdict = 'Wrong! A lantern goes out.';
+                SQ.UI.text(ctx, verdict, SQ.WIDTH - 10, SH + 19, 14, vColor, { align: 'right', family: SQ.FONT_LOGO });
+                SQ.UI.drawBlinkPrompt(ctx, 'Click to continue', SQ.WIDTH - 10, SH + 40, t, 9, C.white, 'right');
             } else {
                 SQ.UI.drawHeader(ctx, info(qIndex).name + '  -  ' + cur.category, C.gold);
             }
-            SQ.UI.drawChoices(ctx, cur.options, cur.correct, isRevealed, picked, hoverChoice);
             return;
         }
 
@@ -305,18 +307,19 @@ SQ.Game = (function () {
             var tier = endingTier();
             var fallback = { perfect: SQ.Art.drawEndingPerfect, win: SQ.Art.drawEndingWin, cancelled: SQ.Art.drawEndingCancelled }[tier];
             if (!SQ.Images.draw(ctx, 'ending_' + tier, 0, 0, SQ.WIDTH, SQ.HEIGHT)) fallback(ctx, t, awakeCount());
-            var ey = SQ.HEIGHT - 66;
-            SQ.UI.drawScrim(ctx, 0, ey, SQ.WIDTH, SQ.HEIGHT - ey, 0.6);
+            var ey = SQ.HEIGHT - 44;
+            SQ.UI.drawFade(ctx, ey - 16, SQ.HEIGHT - ey + 16, 0.75);
             var headline = {
-                perfect: "ALL NINE AWAKE! SANTA'S ON HIS WAY!",
-                win: "A REINDEER SHORT, BUT SANTA'S OFF!",
-                cancelled: 'CHRISTMAS IS CANCELLED!'
+                perfect: "All nine awake! Santa's on his way!",
+                win: "A reindeer short, but Santa's off!",
+                cancelled: 'Three lanterns out. Christmas is cancelled!'
             }[tier];
-            if (tier === 'win' && strikes === 2) headline = "TWO REINDEER SHORT, BUT SANTA'S OFF!";
-            SQ.UI.drawSpeech(ctx, headline, SQ.WIDTH / 2, ey + 4, tier === 'cancelled' ? SQ.PANEL.wrong : C.gold);
-            SQ.UI.drawOutlined(ctx, 'REINDEER AWAKE: ' + awakeCount() + ' / ' + SQ.QUESTIONS.length,
-                SQ.WIDTH / 2, ey + 40, 2, C.white);
-            SQ.UI.drawBlinkPrompt(ctx, 'CLICK TO PLAY AGAIN', SQ.WIDTH / 2, ey + 57, t, 1, SQ.PANEL.choice);
+            if (tier === 'win' && strikes === 2) headline = "Two reindeer short, but Santa's off!";
+            SQ.UI.drawCentered(ctx, headline, SQ.WIDTH / 2, ey, 18,
+                tier === 'cancelled' ? SQ.PANEL.wrong : C.gold, { family: SQ.FONT_LOGO, outline: 1.3 });
+            SQ.UI.drawCentered(ctx, 'Reindeer awake: ' + awakeCount() + ' / ' + SQ.QUESTIONS.length,
+                SQ.WIDTH / 2, ey + 22, 11, C.white, { outline: 1 });
+            SQ.UI.drawBlinkPrompt(ctx, 'Click to play again', SQ.WIDTH / 2, ey + 35, t, 8, SQ.PANEL.choice);
             return;
         }
     }

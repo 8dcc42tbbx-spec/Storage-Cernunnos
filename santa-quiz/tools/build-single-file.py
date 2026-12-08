@@ -20,6 +20,11 @@ def main():
     html = open(os.path.join(ROOT, 'index.html')).read()
 
     style = re.search(r'<style>.*?</style>', html, re.S).group(0)
+    # Fonts referenced from the stylesheet are inlined as data URIs too.
+    def inline_font(m):
+        data = open(os.path.join(ROOT, m.group(1)), 'rb').read()
+        return "url('data:font/woff2;base64,%s')" % base64.b64encode(data).decode('ascii')
+    style = re.sub(r"url\('(assets/fonts/[^']+\.woff2)'\)", inline_font, style)
     body = re.search(r'<body>(.*?)\n\s*<script src=', html, re.S).group(1)
     boot = re.search(r"<script>\s*(window\.addEventListener\('load'.*?)\s*</script>\s*</body>",
                      html, re.S).group(1)

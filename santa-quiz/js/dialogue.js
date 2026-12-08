@@ -2,46 +2,46 @@
 // the previous question, with two special beats that override it: the
 // last-lantern panic, and the build-up to Rudolph.
 //
-// Keep lines under ~130 characters: the panel wraps at roughly 47 characters
-// and has room for three lines.
+// Keep lines under ~130 characters so Santa's speech stays within two lines
+// over the painting.
 var SQ = SQ || {};
 
 SQ.SANTA_LINES = {
     // Before Dasher.
     opening: [
-        'RIGHT THEN. DASHER FIRST -- HE\'S ALWAYS THE EASIEST TO WAKE. WELL, USUALLY.',
-        'LET\'S START WITH DASHER. LEAN IN CLOSE AND MIND HIS ANTLERS.'
+        'Right then. Dasher first -- he\'s always the easiest to wake. Well, usually.',
+        'Let\'s start with Dasher. Lean in close and mind his antlers.'
     ],
     // The room got the last one right.
     correct: [
-        'HO HO HO! UP HE JUMPS! RIGHT, WHO\'S NEXT?',
-        'MARVELLOUS! THAT\'S ANOTHER ONE OFF THE NAUGHTY... I MEAN, SLEEPY LIST.',
-        'WONDERFUL! MRS CLAUS WILL BE SO PLEASED. SHE WAS STARTING TO GIVE ME THE LOOK.',
-        'SPLENDID! I MIGHT ACTUALLY MAKE IT TO AUSTRALIA BEFORE BREAKFAST.',
-        'BRILLIANT! YOU\'RE ON MY NICE LIST FOR LIFE.',
-        'HO HO HO! THE ELVES ARE CHEERING. WELL, THE ONES WHO AREN\'T ALSO ASLEEP.'
+        'Ho ho ho! Up he jumps! Right, who\'s next?',
+        'Marvellous! That\'s another one off the naughty... I mean, sleepy list.',
+        'Wonderful! Mrs Claus will be so pleased. She was starting to give me the look.',
+        'Splendid! I might actually make it to Australia before breakfast.',
+        'Brilliant! You\'re on my nice list for life.',
+        'Ho ho ho! The elves are cheering. Well, the ones who aren\'t also asleep.'
     ],
     // The room got it wrong.
     wrong: [
-        'OH DEAR, OH DEAR. HE JUST ROLLED OVER AND STARTED SNORING LOUDER.',
-        'NOT QUITE. AND THERE GOES A LANTERN... NEVER MIND. CHIN UP!',
-        'HMM. I THINK HE HEARD THAT AND DECIDED TO SLEEP IN OUT OF PROTEST.',
-        'WRONG ONE, I\'M AFRAID. STILL, I\'VE SEEN ELVES DO WORSE.'
+        'Oh dear, oh dear. He just rolled over and started snoring louder.',
+        'Not quite. And there goes a lantern... never mind. Chin up!',
+        'Hmm. I think he heard that and decided to sleep in out of protest.',
+        'Wrong one, I\'m afraid. Still, I\'ve seen elves do worse.'
     ],
     // Nobody answered in time.
     none: [
-        'NOTHING? NOT EVEN A GUESS? HE\'S DREAMING OF CARROTS NOW. WE\'VE LOST HIM.',
-        'SILENCE IS GOLDEN, BUT IT DOESN\'T WAKE A REINDEER.'
+        'Nothing? Not even a guess? He\'s dreaming of carrots now. We\'ve lost him.',
+        'Silence is golden, but it doesn\'t wake a reindeer.'
     ],
     // Two lanterns out -- one more miss cancels Christmas.
     lastChance: [
-        'ONE LANTERN LEFT! ONE MORE WRONG ANSWER AND CHRISTMAS IS CANCELLED. NO PRESSURE. HO... HO...',
-        'STEADY NOW. ONE LANTERN LEFT. THINK OF THE CHILDREN. THINK OF THE MINCE PIES.'
+        'One lantern left! One more wrong answer and Christmas is cancelled. No pressure. Ho... ho...',
+        'Steady now. One lantern left. Think of the children. Think of the mince pies.'
     ],
     // Before Rudolph, who is always last.
     rudolph: [
-        'THE FOG IS ROLLING IN... I CAN\'T FLY WITHOUT RUDOLPH\'S NOSE. THIS IS THE BIG ONE!',
-        'JUST RUDOLPH LEFT. FOG\'S THICK AS PORRIDGE OUT THERE. WAKE HIM AND WE\'RE AWAY!'
+        'The fog is rolling in... I can\'t fly without Rudolph\'s nose. This is the big one!',
+        'Just Rudolph left. Fog\'s thick as porridge out there. Wake him and we\'re away!'
     ]
 };
 
