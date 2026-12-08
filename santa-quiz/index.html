@@ -44,7 +44,7 @@
 </head>
 <body>
     <div id="stage">
-        <canvas id="game" width="320" height="240"></canvas>
+        <canvas id="game" width="480" height="270"></canvas>
         <div id="scanlines"></div>
     </div>
 
@@ -64,16 +64,19 @@
             SQ.Game.init(canvas);
 
             // Scale by whole numbers only, so every game pixel stays a crisp
-            // square. Without this the canvas renders at its native 320x240 no
+            // square. Without this the canvas renders at its native 480x270 no
             // matter how big the display is.
             function fitCanvas() {
-                var scale = Math.min(
-                    Math.floor(window.innerWidth / 320),
-                    Math.floor(window.innerHeight / 240)
-                );
-                if (!isFinite(scale) || scale < 1) scale = 1;
-                canvas.style.width = (320 * scale) + 'px';
-                canvas.style.height = (240 * scale) + 'px';
+                // Whole-number scaling keeps pixels perfectly square (1080p is
+                // exactly x4). If that would waste a lot of the screen -- say a
+                // 1366x768 laptop, where x2 fills barely 70% -- fill the window
+                // instead: on a projector, size matters more than perfect pixels.
+                var fit = Math.min(window.innerWidth / SQ.WIDTH, window.innerHeight / SQ.HEIGHT);
+                var whole = Math.floor(fit);
+                var scale = (whole >= 1 && whole / fit > 0.85) ? whole : fit;
+                if (!isFinite(scale) || scale <= 0) scale = 1;
+                canvas.style.width = Math.floor(SQ.WIDTH * scale) + 'px';
+                canvas.style.height = Math.floor(SQ.HEIGHT * scale) + 'px';
             }
             fitCanvas();
             window.addEventListener('resize', fitCanvas);
@@ -82,8 +85,8 @@
             function toCanvas(e) {
                 var r = canvas.getBoundingClientRect();
                 return {
-                    x: (e.clientX - r.left) * (320 / r.width),
-                    y: (e.clientY - r.top) * (240 / r.height)
+                    x: (e.clientX - r.left) * (SQ.WIDTH / r.width),
+                    y: (e.clientY - r.top) * (SQ.HEIGHT / r.height)
                 };
             }
 

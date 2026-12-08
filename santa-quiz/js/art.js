@@ -132,11 +132,16 @@ SQ.Art = {};
         rect(ctx, 0, 0, W, H, C.nightSky);
         rect(ctx, 0, 60, W, 60, C.nightSky2);
         starfield(ctx, 0, 0, W, 110, 70, t, 3);
-        moon(ctx, 284, 86, 12, true);
-        snowyHills(ctx, 150);
+        moon(ctx, W - 60, 100, 12, true);
+        snowyHills(ctx, 180);
+        pineTree(ctx, 26, 184, 18, C.pine);
+        pineTree(ctx, W - 30, 182, 20, C.pine);
+        pineTree(ctx, W - 64, 186, 12, C.greenDark);
+        // the rest of the scene was laid out on a 320x240 grid; centre it
+        ctx.save();
+        ctx.translate(80, 30);
         pineTree(ctx, 24, 152, 16, C.pine);
         pineTree(ctx, 52, 156, 11, C.greenDark);
-        pineTree(ctx, 296, 154, 14, C.pine);
         // stable with glowing window and a snowy roof
         var sx = 150, sy = 96;
         rect(ctx, sx, sy, 92, 58, C.woodMid);
@@ -158,7 +163,8 @@ SQ.Art = {};
         rect(ctx, kx + 60, ky + 10, 2, 8, C.gold);
         rect(ctx, kx + 8, ky - 8, 24, 8, C.redDark); // sack of presents
         blob(ctx, kx + 20, ky - 10, 7, 2, '#8a5a32');
-        snowfall(ctx, 0, 0, W, H, t, 60, false);
+        ctx.restore();
+        snowfall(ctx, 0, 0, W, H, t, 80, false);
     };
 
     // ---- Santa portrait ---------------------------------------------
@@ -242,7 +248,7 @@ SQ.Art = {};
     // centred so his speech has the top third of the scene to itself.
     SQ.Art.drawSantaScene = function (ctx, t, mood) {
         SQ.Art.drawStableBackdrop(ctx, t, SQ.SCENE_H);
-        SQ.Art.drawSanta(ctx, W / 2, 46, 0.65, mood, t);
+        SQ.Art.drawSanta(ctx, W / 2, SQ.SCENE_H - 92, 0.58, mood, t);
     };
 
     // ---- Reindeer --------------------------------------------------
@@ -385,33 +391,33 @@ SQ.Art = {};
     // headline, the reindeer count and the restart prompt below that.
     SQ.Art.drawEndingPerfect = function (ctx, t) {
         rect(ctx, 0, 0, W, H, C.nightSky);
-        starfield(ctx, 0, 0, W, 150, 80, t, 11);
-        moon(ctx, W / 2, 80, 46, true);
-        snowyHills(ctx, 170);
-        pineTree(ctx, 30, 172, 14, C.pine);
-        pineTree(ctx, 290, 172, 16, C.pine);
+        starfield(ctx, 0, 0, W, 190, 110, t, 11);
+        moon(ctx, W / 2, 96, 54, true);
+        snowyHills(ctx, 206);
+        pineTree(ctx, 40, 208, 16, C.pine);
+        pineTree(ctx, W - 40, 208, 18, C.pine);
         var p = (t / 7000) % 1;
-        flyingSleigh(ctx, -140 + p * (W + 200), 96 - Math.sin(p * Math.PI) * 30, 9, t);
+        flyingSleigh(ctx, -140 + p * (W + 200), 116 - Math.sin(p * Math.PI) * 34, 9, t);
     };
 
     SQ.Art.drawEndingWin = function (ctx, t, count) {
         rect(ctx, 0, 0, W, H, C.nightSky2);
-        moon(ctx, 250, 40, 14, false);
-        snowyHills(ctx, 176);
-        pineTree(ctx, 40, 178, 12, C.pine);
-        pineTree(ctx, 270, 178, 13, C.pine);
+        moon(ctx, W - 80, 44, 14, false);
+        snowyHills(ctx, 210);
+        pineTree(ctx, 50, 212, 14, C.pine);
+        pineTree(ctx, W - 50, 212, 15, C.pine);
         var p = (t / 10000) % 1;
-        flyingSleigh(ctx, -140 + p * (W + 200), 110 - Math.sin(p * Math.PI) * 20, count || 7, t);
+        flyingSleigh(ctx, -140 + p * (W + 200), 130 - Math.sin(p * Math.PI) * 24, count || 7, t);
         snowfall(ctx, 0, 0, W, H, t, 140, true);
     };
 
     SQ.Art.drawEndingCancelled = function (ctx, t) {
         SQ.Art.drawStableBackdrop(ctx, t);
         SQ.UI.drawScrim(ctx, 0, 0, W, H, 0.45);
-        SQ.Art.drawSanta(ctx, W / 2, 20, 0.9, 'despair', t);
+        SQ.Art.drawSanta(ctx, W / 2, 24, 1, 'despair', t);
         // two snoring reindeer either side
         var zt = Math.floor(t / 700) % 3;
-        [[44, 176], [276, 176]].forEach(function (p, i) {
+        [[80, 196], [W - 80, 196]].forEach(function (p, i) {
             oval(ctx, p[0], p[1], 26, 12, 2, C.fur);
             blob(ctx, p[0] + (i ? -26 : 26), p[1] + 2, 7, 2, C.fur);
             SQ.drawText(ctx, 'Z', p[0] + (i ? -30 : 30), p[1] - 20 - zt * 6, 1, C.snow);

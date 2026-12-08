@@ -157,17 +157,16 @@ SQ.Game = (function () {
 
     // ---- pointer input -------------------------------------------------
     function choiceAt(x, y) {
-        if (x < SQ.UI.CHOICE_X - 4 || x > SQ.UI.CHOICE_X + SQ.UI.CHOICE_W) return -1;
         for (var i = 0; i < 4; i++) {
-            var ry = SQ.UI.CHOICE_Y + i * SQ.UI.CHOICE_H;
-            if (y >= ry && y < ry + SQ.UI.CHOICE_H) return i;
+            var r = SQ.UI.choiceRect(i);
+            if (x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) return i;
         }
         return -1;
     }
 
     function hitTest(x, y) {
         if (state === 'QUESTION') return choiceAt(x, y) >= 0 ? 'PICK' : null;
-        if (state === 'TITLE' && y >= 226) return 'FULLSCREEN';
+        if (state === 'TITLE' && y >= SQ.HEIGHT - 14) return 'FULLSCREEN';
         return 'ADVANCE';
     }
 
@@ -192,8 +191,9 @@ SQ.Game = (function () {
             // a row of sleeping reindeer on the straw
             ['dasher', 'cupid', 'rudolph'].forEach(function (id, i) {
                 ctx.save();
-                ctx.beginPath(); ctx.rect(i * 107, 40, 107, SH - 40); ctx.clip();
-                SQ.Art.drawReindeerBanner(ctx, i * 107 - 102, 30, 312, SH - 30, id, false, t + i * 900);
+                var cw = SQ.WIDTH / 3;
+                ctx.beginPath(); ctx.rect(i * cw, 60, cw, SH - 60); ctx.clip();
+                SQ.Art.drawReindeerBanner(ctx, i * cw + cw / 2 - 86 - 70, 30, 312, SH - 30, id, false, t + i * 900);
                 ctx.restore();
             });
         }
@@ -215,7 +215,7 @@ SQ.Game = (function () {
 
     // Santa speaking from wherever he is (on- or off-screen), adventure style.
     function santaSays(text) {
-        SQ.UI.drawSpeech(ctx, text, SQ.WIDTH / 2, 6, SQ.SPEECH.santa, 300);
+        SQ.UI.drawSpeech(ctx, text, SQ.WIDTH / 2, 6, SQ.SPEECH.santa);
     }
 
     function draw(t) {
@@ -223,23 +223,24 @@ SQ.Game = (function () {
 
         if (state === 'TITLE') {
             if (!SQ.Images.draw(ctx, 'title', 0, 0, SQ.WIDTH, SQ.HEIGHT)) SQ.Art.drawTitle(ctx, t);
-            SQ.UI.drawLogo(ctx, "SANTA'S", SQ.WIDTH / 2, 12, 2, C.white);
-            SQ.UI.drawLogo(ctx, 'WAKE-UP CALL', SQ.WIDTH / 2, 32, 3, '#ff5a4a');
-            SQ.UI.drawScrim(ctx, 0, 186, SQ.WIDTH, 40, 0.6);
-            SQ.UI.drawCentered(ctx, 'NINE SLEEPING REINDEER. NINE QUESTIONS.', SQ.WIDTH / 2, 190, 1, C.white);
-            SQ.UI.drawCentered(ctx, 'THREE WRONG AND CHRISTMAS IS CANCELLED.', SQ.WIDTH / 2, 200, 1, '#c8b8f0');
-            SQ.UI.drawBlinkPrompt(ctx, 'CLICK TO BEGIN', SQ.WIDTH / 2, 214, t, 1, C.gold);
-            SQ.UI.drawScrim(ctx, 0, 226, SQ.WIDTH, 14, 0.8);
-            SQ.UI.drawCentered(ctx, 'FULLSCREEN  (F)   -   M MUTES', SQ.WIDTH / 2, 229, 1, '#9a8ac0');
+            SQ.UI.drawLogo(ctx, "SANTA'S", SQ.WIDTH / 2, 14, 3, C.white);
+            SQ.UI.drawLogo(ctx, 'WAKE-UP CALL', SQ.WIDTH / 2, 42, 4, '#ff5a4a');
+            var by = SQ.HEIGHT - 72;
+            SQ.UI.drawScrim(ctx, 0, by, SQ.WIDTH, 58, 0.6);
+            SQ.UI.drawCentered(ctx, 'NINE SLEEPING REINDEER. NINE QUESTIONS.', SQ.WIDTH / 2, by + 4, 2, C.white);
+            SQ.UI.drawCentered(ctx, 'THREE WRONG AND CHRISTMAS IS CANCELLED.', SQ.WIDTH / 2, by + 22, 2, '#c8b8f0');
+            SQ.UI.drawBlinkPrompt(ctx, 'CLICK TO BEGIN', SQ.WIDTH / 2, by + 42, t, 1, C.gold);
+            SQ.UI.drawScrim(ctx, 0, SQ.HEIGHT - 14, SQ.WIDTH, 14, 0.8);
+            SQ.UI.drawCentered(ctx, 'FULLSCREEN  (F)   -   M MUTES', SQ.WIDTH / 2, SQ.HEIGHT - 11, 1, '#9a8ac0');
             return;
         }
 
         if (state === 'CRAWL') {
             drawStoryScene(t);
-            SQ.UI.drawSpeech(ctx, CRAWL[pageIndex], SQ.WIDTH / 2, 6, SQ.SPEECH.narrator, 290);
+            SQ.UI.drawSpeech(ctx, CRAWL[pageIndex], SQ.WIDTH / 2, 8, SQ.SPEECH.narrator);
             SQ.UI.drawPanelBg(ctx);
-            SQ.UI.drawCentered(ctx, (pageIndex + 1) + ' / ' + CRAWL.length, SQ.WIDTH / 2, SH + 30, 1, SQ.PANEL.letter);
-            SQ.UI.drawBlinkPrompt(ctx, 'CLICK TO CONTINUE', SQ.WIDTH / 2, SH + 50, t, 1, SQ.PANEL.choice);
+            SQ.UI.drawCentered(ctx, (pageIndex + 1) + ' / ' + CRAWL.length, SQ.WIDTH / 2, SH + 30, 2, SQ.PANEL.letter);
+            SQ.UI.drawBlinkPrompt(ctx, 'CLICK TO CONTINUE', SQ.WIDTH / 2, SH + 62, t, 2, SQ.PANEL.choice);
             return;
         }
 
@@ -249,7 +250,7 @@ SQ.Game = (function () {
             santaSays(SANTA_INTRO[pageIndex]);
             SQ.UI.drawPanelBg(ctx);
             SQ.UI.drawStatus(ctx, t, 0, SQ.QUESTIONS.length, awake, strikes, outAt);
-            SQ.UI.drawBlinkPrompt(ctx, 'CLICK TO CONTINUE', SQ.WIDTH / 2, SH + 50, t, 1, SQ.PANEL.choice);
+            SQ.UI.drawBlinkPrompt(ctx, 'CLICK TO CONTINUE', SQ.WIDTH / 2, SH + 50, t, 2, SQ.PANEL.choice);
             return;
         }
 
@@ -259,9 +260,9 @@ SQ.Game = (function () {
             SQ.UI.drawPanelBg(ctx);
             SQ.UI.drawStatus(ctx, t, qIndex + 1, SQ.QUESTIONS.length, awake, strikes, outAt);
             SQ.UI.drawCentered(ctx, 'REINDEER ' + (qIndex + 1) + ' OF ' + SQ.QUESTIONS.length + ': ' + info(qIndex).name,
-                SQ.WIDTH / 2, SH + 30, 2, C.gold);
-            SQ.UI.drawCentered(ctx, 'CATEGORY: ' + q().category, SQ.WIDTH / 2, SH + 52, 1, SQ.PANEL.choice);
-            SQ.UI.drawBlinkPrompt(ctx, 'CLICK TO WAKE ' + info(qIndex).name, SQ.WIDTH / 2, SH + 74, t, 1, C.white);
+                SQ.WIDTH / 2, SH + 22, 3, C.gold);
+            SQ.UI.drawCentered(ctx, 'CATEGORY: ' + q().category, SQ.WIDTH / 2, SH + 52, 2, SQ.PANEL.choice);
+            SQ.UI.drawBlinkPrompt(ctx, 'CLICK TO WAKE ' + info(qIndex).name, SQ.WIDTH / 2, SH + 78, t, 2, C.white);
             return;
         }
 
@@ -290,12 +291,12 @@ SQ.Game = (function () {
                 if (gotIt) verdict = 'CORRECT! ' + info(qIndex).name + ' IS AWAKE!';
                 else if (strikes >= SQ.MAX_STRIKES) verdict = 'THE LAST LANTERN GOES OUT!';
                 else verdict = 'WRONG! A LANTERN GOES OUT.';
-                SQ.UI.drawHeader(ctx, verdict, vColor);
+                SQ.UI.drawCentered(ctx, verdict, SQ.WIDTH / 2, SQ.HEIGHT - 17, 2, vColor);
+                SQ.UI.drawBlinkPrompt(ctx, 'CLICK TO CONTINUE', (66 + SQ.WIDTH - 94) / 2, SH + 7, t, 1, C.white);
             } else {
                 SQ.UI.drawHeader(ctx, info(qIndex).name + '  -  ' + cur.category, C.gold);
             }
             SQ.UI.drawChoices(ctx, cur.options, cur.correct, isRevealed, picked, hoverChoice);
-            if (isRevealed) SQ.UI.drawBlinkPrompt(ctx, 'CLICK TO CONTINUE', SQ.WIDTH / 2, 228, t, 1, C.white);
             return;
         }
 
@@ -303,17 +304,18 @@ SQ.Game = (function () {
             var tier = endingTier();
             var fallback = { perfect: SQ.Art.drawEndingPerfect, win: SQ.Art.drawEndingWin, cancelled: SQ.Art.drawEndingCancelled }[tier];
             if (!SQ.Images.draw(ctx, 'ending_' + tier, 0, 0, SQ.WIDTH, SQ.HEIGHT)) fallback(ctx, t, awakeCount());
-            SQ.UI.drawScrim(ctx, 0, 188, SQ.WIDTH, SQ.HEIGHT - 188, 0.6);
+            var ey = SQ.HEIGHT - 66;
+            SQ.UI.drawScrim(ctx, 0, ey, SQ.WIDTH, SQ.HEIGHT - ey, 0.6);
             var headline = {
-                perfect: 'ALL NINE AWAKE! SANTA IS ON HIS WAY!',
-                win: 'A REINDEER SHORT, BUT SANTA IS ON HIS WAY!',
+                perfect: "ALL NINE AWAKE! SANTA'S ON HIS WAY!",
+                win: "A REINDEER SHORT, BUT SANTA'S OFF!",
                 cancelled: 'THREE LANTERNS OUT. CHRISTMAS IS CANCELLED.'
             }[tier];
-            if (tier === 'win' && strikes === 2) headline = 'TWO REINDEER SHORT, BUT SANTA IS ON HIS WAY!';
-            SQ.UI.drawOutlined(ctx, headline, SQ.WIDTH / 2, 194, 1, tier === 'cancelled' ? SQ.PANEL.wrong : C.gold);
+            if (tier === 'win' && strikes === 2) headline = "TWO REINDEER SHORT, BUT SANTA'S OFF!";
+            SQ.UI.drawSpeech(ctx, headline, SQ.WIDTH / 2, ey + 4, tier === 'cancelled' ? SQ.PANEL.wrong : C.gold);
             SQ.UI.drawOutlined(ctx, 'REINDEER AWAKE: ' + awakeCount() + ' / ' + SQ.QUESTIONS.length,
-                SQ.WIDTH / 2, 210, 1, C.white);
-            SQ.UI.drawBlinkPrompt(ctx, 'CLICK TO PLAY AGAIN', SQ.WIDTH / 2, 226, t, 1, SQ.PANEL.choice);
+                SQ.WIDTH / 2, ey + 40, 2, C.white);
+            SQ.UI.drawBlinkPrompt(ctx, 'CLICK TO PLAY AGAIN', SQ.WIDTH / 2, ey + 57, t, 1, SQ.PANEL.choice);
             return;
         }
     }

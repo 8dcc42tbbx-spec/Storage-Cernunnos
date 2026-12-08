@@ -1,7 +1,9 @@
 var SQ = SQ || {};
 
-SQ.WIDTH = 320;
-SQ.HEIGHT = 240;
+// 16:9 for a desktop / projector presentation. 480x270 scales by exactly
+// x4 to 1920x1080, so every pixel stays a crisp square at full HD.
+SQ.WIDTH = 480;
+SQ.HEIGHT = 270;
 
 SQ.COLORS = {
     black: '#0a0806',
@@ -51,7 +53,7 @@ SQ.MAX_STRIKES = 3;   // lanterns in the stable window
 
 // Point-and-click layout: a painted scene on top, the black interface panel
 // (status, dialogue choices) underneath -- the classic 90s adventure split.
-SQ.SCENE_H = 150;
+SQ.SCENE_H = 166;  // 480x166: a 21:9 image with a sliver trimmed top and bottom
 
 // Speech colours. Each speaker gets their own, adventure-game style: text
 // floats over the scene in that colour with a black outline, no boxes.

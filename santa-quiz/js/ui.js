@@ -19,7 +19,7 @@ SQ.UI = {};
     // Text with a solid black outline -- the adventure-game speech look.
     // `thick` doubles the outline for big logo lettering.
     function outlined(ctx, text, x, y, scale, color, thick) {
-        var o = thick ? 2 : 1;
+        var o = thick ? 2 : Math.max(1, scale || 1);
         for (var dx = -o; dx <= o; dx++) {
             for (var dy = -o; dy <= o; dy++) {
                 if (dx || dy) SQ.drawText(ctx, text, x + dx, y + dy, scale, C.black);
@@ -42,12 +42,15 @@ SQ.UI = {};
     };
 
     // Speech: word-wrapped, centred lines of outlined text starting at y.
-    SQ.UI.drawSpeech = function (ctx, text, cx, y, color, maxW) {
-        var lines = SQ.wrapText(text, 1, maxW || 300);
+    // Double size by default -- it has to read from the back of a room.
+    SQ.UI.drawSpeech = function (ctx, text, cx, y, color, maxW, scale) {
+        scale = scale || 2;
+        var lineH = SQ.FONT_H * scale + 2 + scale;
+        var lines = SQ.wrapText(text, scale, maxW || SQ.WIDTH - 24);
         for (var i = 0; i < lines.length; i++) {
-            SQ.UI.drawOutlined(ctx, lines[i], cx, y + i * 11, 1, color);
+            SQ.UI.drawOutlined(ctx, lines[i], cx, y + i * lineH, scale, color);
         }
-        return lines.length * 11;
+        return lines.length * lineH;
     };
 
     // The black interface panel under the scene.
@@ -77,20 +80,20 @@ SQ.UI = {};
 
     // Header line in the panel, centred between lanterns and heads.
     SQ.UI.drawHeader = function (ctx, text, color) {
-        SQ.UI.drawCentered(ctx, text, 145, SQ.SCENE_H + 7, 1, color || C.gold);
+        SQ.UI.drawCentered(ctx, text, (66 + SQ.WIDTH - 94) / 2, SQ.SCENE_H + 7, 1, color || C.gold);
     };
 
-    // Dialogue choices. On reveal the right answer goes green and a wrong
-    // pick goes red; the rest dim.
-    SQ.UI.CHOICE_X = 10;
-    SQ.UI.CHOICE_Y = SQ.SCENE_H + 22;
-    SQ.UI.CHOICE_H = 12;
-    SQ.UI.CHOICE_W = SQ.WIDTH - 20;
+    // Dialogue choices, one per line at double size. On reveal the right answer goes
+    // green and a wrong pick goes red; the rest dim.
+    // Shared by the renderer and the click hit-test so they can't drift apart.
+    SQ.UI.choiceRect = function (i) {
+        return { x: 8, y: SQ.SCENE_H + 16 + i * 17, w: SQ.WIDTH - 16, h: 17 };
+    };
 
     SQ.UI.drawChoices = function (ctx, options, correctIndex, revealed, pickedIndex, hoverIndex) {
         var letters = ['A', 'B', 'C', 'D'];
         for (var i = 0; i < options.length; i++) {
-            var y = SQ.UI.CHOICE_Y + i * SQ.UI.CHOICE_H + 2;
+            var r = SQ.UI.choiceRect(i), x = r.x + 2, y = r.y + 2;
             var color = P.choice, letterColor = P.letter;
             if (revealed) {
                 if (i === correctIndex) { color = P.right; letterColor = P.right; }
@@ -99,9 +102,9 @@ SQ.UI = {};
             } else if (i === hoverIndex) {
                 color = P.choiceHover; letterColor = P.choiceHover;
             }
-            SQ.drawText(ctx, letters[i], SQ.UI.CHOICE_X, y, 1, letterColor);
-            SQ.drawText(ctx, options[i], SQ.UI.CHOICE_X + 14, y, 1, color);
-            if (revealed && i === correctIndex) SQ.drawText(ctx, '<', SQ.UI.CHOICE_X + 20 + SQ.textWidth(options[i], 1), y, 1, P.right);
+            SQ.drawText(ctx, letters[i], x, y, 2, letterColor);
+            SQ.drawText(ctx, options[i], x + 24, y, 2, color);
+            if (revealed && i === correctIndex) SQ.drawText(ctx, '<', x + 34 + SQ.textWidth(options[i], 2), y, 2, P.right);
         }
     };
 
